@@ -26,7 +26,12 @@ class SignInTest {
     @Autowired private MockMvc mvc;
 
     @ParameterizedTest
-    @CsvSource({"applicant, APPLICANT", "coordinator, COORDINATOR", "fire, REVIEWER", "admin, ADMIN"})
+    @CsvSource({
+        "applicant, APPLICANT",
+        "coordinator, COORDINATOR",
+        "fire, REVIEWER",
+        "admin, ADMIN"
+    })
     void eachRoleCanSignIn(String mailbox, String role) throws Exception {
         MockHttpSession session = signIn(mailbox + "@example.com");
 
