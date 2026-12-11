@@ -1,6 +1,6 @@
 # 0001: Modular monolith
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Context:** One developer, a small domain, and a demo that should start with one command.
 

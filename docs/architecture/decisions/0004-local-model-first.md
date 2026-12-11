@@ -1,6 +1,6 @@
 # 0004: Local model first
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Context:** Anyone cloning the repo should be able to try the AI features without an account or a key. The tasks are narrow extraction.
 
