@@ -8,7 +8,7 @@ flowchart LR
   web -->|/api| api[api: Spring Boot]
   api --> db[(PostgreSQL)]
   api --> files[[file volume]]
-  api -.optional.-> llm[LLM provider]
+  api --> llm[ollama: local model]
 ```
 
 ## Choices
@@ -20,8 +20,8 @@ flowchart LR
 | Persistence | Spring Data JPA, Flyway migrations |
 | Security | Spring Security, session cookie, CSRF protection, seeded demo users |
 | API | REST, described by OpenAPI |
-| AI | Spring AI 2 behind our own interface |
-| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query |
+| AI | Spring AI 2 behind our own interface; Ollama first, plus a fake |
+| Frontend | React 19, TypeScript, Vite, MUI, React Router, TanStack Query |
 | Files | local volume behind a storage interface |
 | Background work | job table in PostgreSQL, no message broker |
 
@@ -34,7 +34,7 @@ The city name defaults to "Urithiru". It is set in one place, `app.city.name` in
 ## Quality targets
 
 - **Accessibility:** WCAG 2.2 AA, which goes beyond the WCAG 2.0 AA level that Section 508 references.
-- **Setup:** `docker compose up` on a fresh clone gives a working, seeded app with no API key.
+- **Setup:** `docker compose up` on a fresh clone gives a working, seeded app, including the local model, with no API key. The first run downloads the model.
 - **Authorization:** enforced in the service and tested for each role.
 
 ## More

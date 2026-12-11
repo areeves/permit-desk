@@ -16,7 +16,7 @@ AI-2 flags a certificate that expires before teardown ends, names a different or
 - Suggestions are visibly marked until a person accepts or edits them.
 - Each extracted value shows where it came from when possible.
 - Every feature has a manual path.
-- The app runs without an API key, using canned responses.
+- The app runs without an API key, using a local model or canned responses.
 
 ## Measuring quality
 

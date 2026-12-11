@@ -10,7 +10,7 @@ permit-desk/
 │       ├── attachment/       uploads and storage
 │       ├── review/           routing, department reviews
 │       ├── venue/            venues and clash detection
-│       ├── ai/               provider interface and adapters
+│       ├── ai/               provider interface, Ollama and fake adapters
 │       ├── identity/         users and roles
 │       └── common/           errors, config
 ├── web/                      React app

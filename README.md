@@ -8,7 +8,7 @@ The city (Urithiru by default, and configurable), its departments and all data i
 
 ## Planned stack
 
-React and TypeScript, Java with Spring Boot, PostgreSQL, run with Docker Compose.
+React, TypeScript and MUI, Java with Spring Boot, PostgreSQL and a local model in Ollama, run with Docker Compose.
 
 ## Documentation
 

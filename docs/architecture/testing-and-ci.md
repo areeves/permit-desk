@@ -17,7 +17,7 @@ Automated accessibility checks catch only some problems, so main screens also ge
 
 - Runs when prompts, models or extraction code change, and on demand.
 - Fails if scores drop below a recorded baseline.
-- Uses a real model, so it needs a repository secret and is skipped for forks.
+- Runs the local model in CI, so it needs no secret. It is slow on hosted runners, so the CI set stays small.
 
 ## CI (GitHub Actions)
 

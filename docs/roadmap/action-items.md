@@ -5,7 +5,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 ## M0: Decide
 
 - [ ] Review these documents
-- [ ] Answer the [open questions](open-questions.md)
+- [x] Answer the [open questions](open-questions.md)
 
 ## M1: Walking skeleton
 
@@ -32,6 +32,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 ## M4: AI assistance
 
 - [ ] Provider interface and fake adapter
+- [ ] Ollama service in Compose and its adapter
 - [ ] Synthetic data set and scoring script
 - [ ] Draft from description (APP-2, AI-1)
 - [ ] Certificate check (AI-2)
