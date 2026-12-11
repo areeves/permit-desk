@@ -1,0 +1,27 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Java
+target/
+build/
+.gradle/
+*.class
+hs_err_pid*
+
+# Node
+node_modules/
+dist/
+coverage/
+*.log
+
+# Local data
+uploads/
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

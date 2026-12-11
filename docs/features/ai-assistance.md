@@ -1,0 +1,27 @@
+# AI assistance
+
+AI reduces typing and checking. It never decides.
+
+## Use cases
+
+| ID | Feature | Input | Output |
+| --- | --- | --- | --- |
+| AI-1 | Draft from description | free text | suggested form values; unknown fields stay empty |
+| AI-2 | Insurance certificate check | uploaded PDF | insured name, coverage amount and dates, with problems flagged |
+
+AI-2 flags a certificate that expires before teardown ends, names a different organizer, or has less than the required coverage. The model extracts the values; Java code compares them.
+
+## Rules
+
+- Suggestions are visibly marked until a person accepts or edits them.
+- Each extracted value shows where it came from when possible.
+- Every feature has a manual path.
+- The app runs without an API key, using a local model or canned responses.
+
+## Measuring quality
+
+A synthetic data set with planted defects has known answers. See [testing and CI](../architecture/testing-and-ci.md).
+
+## Later
+
+Route map checks, plain-language summaries for reviewers, and drafted change requests.
