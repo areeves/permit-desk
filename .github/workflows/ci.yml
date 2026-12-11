@@ -54,4 +54,6 @@ jobs:
           curl -fsS http://localhost:3000/ | grep -q 'id="root"'
           curl -fsS http://localhost:3000/api/v1/config | grep -q '"cityName":"Smoketown"'
       - if: failure()
-        run: docker compose logs
+        run: |
+          docker compose logs
+          docker compose ps -aq | xargs -r docker inspect --format '{{.Name}} {{json .State.Health}}'
