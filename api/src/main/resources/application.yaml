@@ -1,0 +1,14 @@
+app:
+  city:
+    name: ${CITY_NAME:Urithiru}
+
+spring:
+  application:
+    name: permit-desk
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/permitdesk}
+    username: ${DB_USER:permitdesk}
+    password: ${DB_PASSWORD:permitdesk}
+  mvc:
+    problemdetails:
+      enabled: true

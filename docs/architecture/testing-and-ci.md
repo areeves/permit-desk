@@ -21,4 +21,4 @@ Automated accessibility checks catch only some problems, so main screens also ge
 
 ## CI (GitHub Actions)
 
-On every pull request: format and lint, build, tests, and container build. Dependabot and code scanning are enabled. AI review comments on pull requests are advisory; a person approves.
+On every pull request: format and lint (Spotless, ESLint, Prettier), build, tests, and a Compose smoke test. Dependabot proposes updates. Code scanning is turned on in the repository settings. AI review comments on pull requests are advisory; a person approves.

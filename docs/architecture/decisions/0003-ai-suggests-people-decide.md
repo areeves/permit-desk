@@ -1,6 +1,6 @@
 # 0003: AI suggests, people decide
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Context:** Permit decisions need to be explainable, and model output can be wrong or manipulated.
 

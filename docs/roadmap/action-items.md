@@ -4,16 +4,16 @@ Each milestone ends with something runnable. Check items off as pull requests me
 
 ## M0: Decide
 
-- [ ] Review these documents
+- [x] Review these documents
 - [x] Answer the [open questions](open-questions.md)
 
 ## M1: Walking skeleton
 
-- [ ] Scaffold `api/` and `web/`
-- [ ] `compose.yaml` with web, api and PostgreSQL
-- [ ] First Flyway migration and seed data
-- [ ] CI: lint, test, build
-- [ ] One screen that reads from the API
+- [x] Scaffold `api/` and `web/`
+- [x] `compose.yaml` with web, api and PostgreSQL
+- [x] First Flyway migration and seed data
+- [x] CI: lint, test, build
+- [x] One screen that reads from the API
 
 ## M2: Apply
 

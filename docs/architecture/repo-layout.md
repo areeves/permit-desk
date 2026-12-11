@@ -1,6 +1,6 @@
 # Repo layout
 
-Proposed. Folders appear as they are needed.
+Folders appear as they are needed.
 
 ```text
 permit-desk/

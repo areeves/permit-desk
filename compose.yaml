@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: permitdesk
+      POSTGRES_USER: permitdesk
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-permitdesk}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U permitdesk -d permitdesk"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/permitdesk
+      DB_USER: permitdesk
+      DB_PASSWORD: ${DB_PASSWORD:-permitdesk}
+      # Passed through only when set, so the default stays in application.yaml.
+      CITY_NAME:
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      retries: 30
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 3s
+      retries: 10
+
+volumes:
+  db-data:

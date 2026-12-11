@@ -1,6 +1,6 @@
 # 0002: REST rather than GraphQL
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Context:** One first-party client and screens with predictable data needs.
 

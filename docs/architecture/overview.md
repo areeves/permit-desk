@@ -25,7 +25,7 @@ flowchart LR
 | Files | local volume behind a storage interface |
 | Background work | job table in PostgreSQL, no message broker |
 
-Use the newest Spring Boot 4 minor release that the chosen Spring AI release supports.
+Use the newest Spring Boot 4 minor release that the chosen Spring AI release supports: currently Spring Boot 4.2 with Spring AI 2.1. Libraries are added when a feature first needs them.
 
 ## Configuration
 
