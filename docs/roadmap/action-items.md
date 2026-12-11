@@ -23,7 +23,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 
 ## M3: Review and issue
 
-- [ ] State machine and history (REV-6)
+- [ ] State machine and history, with actor type (REV-6)
 - [ ] Routing rules and coordinator queue (REV-1, 2)
 - [ ] Department decisions and change requests (REV-4, APP-7)
 - [ ] Venue clashes (REV-3)
@@ -36,6 +36,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [ ] Synthetic data set and scoring script
 - [ ] Draft from description (APP-2, AI-1)
 - [ ] Certificate check (AI-2)
+- [ ] Store suggested and accepted values
 - [ ] Evaluation gate in CI
 
 ## M5: Portfolio polish
