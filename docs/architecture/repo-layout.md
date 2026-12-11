@@ -1,0 +1,28 @@
+# Repo layout
+
+Proposed. Folders appear as they are needed.
+
+```text
+permit-desk/
+├── api/                      Spring Boot service
+│   └── src/main/java/.../permitdesk/
+│       ├── application/      applications and their lifecycle
+│       ├── attachment/       uploads and storage
+│       ├── review/           routing, department reviews
+│       ├── venue/            venues and clash detection
+│       ├── ai/               provider interface and adapters
+│       ├── identity/         users and roles
+│       └── common/           errors, config
+├── web/                      React app
+│   └── src/
+│       ├── features/         one folder per feature
+│       ├── components/       shared UI
+│       └── api/              client generated from OpenAPI
+├── evals/                    synthetic cases and AI scoring
+├── e2e/                      Playwright tests
+├── docs/
+├── compose.yaml
+└── .env.example
+```
+
+Each feature package holds its own controller, service, repository and entities. Other packages call its service, not its repository.
