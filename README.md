@@ -2,7 +2,7 @@
 
 A permit desk for special events. Organizers apply to hold a street fair, 5K, film shoot or similar. City staff route, review and issue the permit. AI helps with the fiddly parts: drafting the application from a plain-language description and checking attachments for gaps. People make every decision.
 
-> **Status:** walking skeleton. It runs, but you can't apply for anything yet.
+> **Status:** early. You can sign in, but you can't apply for anything yet.
 
 The city (Urithiru by default, and configurable), its departments and all data in this project are fictional.
 
@@ -14,7 +14,7 @@ You need Docker with Compose.
 docker compose up --build
 ```
 
-Open <http://localhost:3000>. To change the city name or port, copy `.env.example` to `.env`.
+Open <http://localhost:3000> and sign in as `applicant@example.com` with the password `permitdesk-demo`. Other [demo accounts](docs/features/sign-in.md#demo-accounts) cover each role. To change the city name or port, copy `.env.example` to `.env`.
 
 ## Develop
 

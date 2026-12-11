@@ -3,6 +3,7 @@
 ## Features
 
 - [Product overview](features/overview.md)
+- [Sign-in and roles](features/sign-in.md)
 - [Applications](features/applications.md)
 - [Review and issuance](features/review-workflow.md)
 - [AI assistance](features/ai-assistance.md)

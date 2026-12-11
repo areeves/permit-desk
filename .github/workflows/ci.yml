@@ -53,6 +53,14 @@ jobs:
         run: |
           curl -fsS http://localhost:3000/ | grep -q 'id="root"'
           curl -fsS http://localhost:3000/api/v1/config | grep -q '"cityName":"Smoketown"'
+      - name: Sign in through the proxy with a real CSRF token
+        run: |
+          curl -fsS -c jar -b jar -o /dev/null http://localhost:3000/api/v1/config
+          token=$(awk '$6 == "XSRF-TOKEN" { print $7 }' jar)
+          curl -fsS -c jar -b jar -H "X-XSRF-TOKEN: $token" \
+            -d username=applicant@example.com -d password=permitdesk-demo \
+            http://localhost:3000/api/v1/auth/login
+          curl -fsS -b jar http://localhost:3000/api/v1/auth/me | grep -q '"role":"APPLICANT"'
       - if: failure()
         run: |
           docker compose logs

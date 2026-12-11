@@ -6,15 +6,16 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { fetchCurrentUser } from './api/auth';
 import { fetchConfig } from './api/config';
+import SignedIn from './features/identity/SignedIn';
+import SignInForm from './features/identity/SignInForm';
 
 export default function App() {
-  const { data, isPending, isError } = useQuery({
-    queryKey: ['config'],
-    queryFn: fetchConfig,
-    staleTime: Infinity,
-  });
-  const title = data ? `${data.cityName} Permit Desk` : 'Permit Desk';
+  const config = useQuery({ queryKey: ['config'], queryFn: fetchConfig, staleTime: Infinity });
+  const me = useQuery({ queryKey: ['me'], queryFn: fetchCurrentUser });
+  const city = config.data?.cityName;
+  const title = city ? `${city} Permit Desk` : 'Permit Desk';
 
   useEffect(() => {
     document.title = title;
@@ -33,15 +34,17 @@ export default function App() {
         <Typography component="h1" variant="h4" gutterBottom>
           Special event permits
         </Typography>
-        {isPending && <CircularProgress aria-label="Loading city settings" />}
-        {isError && (
+        {(config.isPending || me.isPending) && <CircularProgress aria-label="Loading" />}
+        {(config.isError || me.isError) && (
           <Alert severity="error">The permit desk is unavailable. Try again shortly.</Alert>
         )}
-        {data && (
-          <Typography>
-            Apply to hold a street fair, race or film shoot in {data.cityName}.
+        {city && (
+          <Typography sx={{ mb: 3 }}>
+            Apply to hold a street fair, race or film shoot in {city}.
           </Typography>
         )}
+        {me.data === null && <SignInForm />}
+        {me.data && <SignedIn user={me.data} />}
       </Container>
     </>
   );
