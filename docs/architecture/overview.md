@@ -27,6 +27,10 @@ flowchart LR
 
 Use the newest Spring Boot 4 minor release that the chosen Spring AI release supports.
 
+## Configuration
+
+The city name defaults to "Urithiru". It is set in one place, `app.city.name` in the API configuration, and can be overridden with the `CITY_NAME` environment variable. The web app reads it from the API, so changing it needs no rebuild. Code, seed data, prompts and generated documents use the configured value.
+
 ## Quality targets
 
 - **Accessibility:** WCAG 2.2 AA, which goes beyond the WCAG 2.0 AA level that Section 508 references.

@@ -4,6 +4,7 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457).
 
 | Method and path | Purpose |
 | --- | --- |
+| `GET /config` | public settings, such as the city name |
 | `GET /applications` | list, filtered by what the caller may see |
 | `POST /applications` | create a draft |
 | `GET /applications/{id}` | read one |

@@ -4,7 +4,7 @@ A permit desk for special events. Organizers apply to hold a street fair, 5K, fi
 
 > **Status:** planning. There is no runnable code yet.
 
-The city, its departments and all data in this project are fictional.
+The city (Urithiru by default, and configurable), its departments and all data in this project are fictional.
 
 ## Planned stack
 
