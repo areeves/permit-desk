@@ -61,6 +61,13 @@ jobs:
             -d username=applicant@example.com -d password=permitdesk-demo \
             http://localhost:3000/api/v1/auth/login
           curl -fsS -b jar http://localhost:3000/api/v1/auth/me | grep -q '"role":"APPLICANT"'
+      - name: Create and list an application as that user
+        run: |
+          token=$(awk '$6 == "XSRF-TOKEN" { print $7 }' jar)
+          curl -fsS -c jar -b jar -H "X-XSRF-TOKEN: $token" -H 'Content-Type: application/json' \
+            -d '{"eventName":"Smoke fair"}' http://localhost:3000/api/v1/applications \
+            | grep -q '"status":"DRAFT"'
+          curl -fsS -b jar http://localhost:3000/api/v1/applications | grep -q 'Smoke fair'
       - if: failure()
         run: |
           docker compose logs

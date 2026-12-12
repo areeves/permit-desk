@@ -11,13 +11,17 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 | `GET /applications` | list, filtered by what the caller may see |
 | `POST /applications` | create a draft |
 | `GET /applications/{id}` | read one |
-| `PATCH /applications/{id}` | edit a draft or requested change |
+| `PUT /applications/{id}` | replace the details of a draft or requested change; the body is the whole form plus the `version` last read |
 | `POST /applications/{id}/submit` | submit or resubmit |
+| `POST /applications/{id}/withdraw` | withdraw |
+| `GET /venues` | the fixed list of venues |
 | `POST /applications/{id}/attachments` | upload |
 | `PUT /applications/{id}/routing` | coordinator confirms departments |
 | `POST /reviews/{id}/decision` | approve, reject or request changes |
 | `POST /applications/{id}/permit` | issue |
 | `GET /applications/{id}/history` | audit trail |
 | `POST /ai/drafts` | turn a description into suggested values |
+
+Status codes: 404 for an application the caller does not own, 409 for a stale `version` or a change the workflow does not allow, 422 with an `errors` map (field name to message) when a submission is incomplete.
 
 State changes are explicit actions, not edits to a status field. The TypeScript client is generated from the OpenAPI document.

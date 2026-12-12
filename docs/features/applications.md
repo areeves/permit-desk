@@ -23,3 +23,12 @@ Event name and type, organizer contact, venue, setup start, event start and end,
 | Certificate of insurance | always |
 | Site plan | tents, vendors or a stage |
 | Route map | road closure |
+
+## Rules
+
+- A draft can be saved with any details missing. Blank text counts as empty.
+- Only a draft can be edited. Saving sends the `version` that was last read, and a stale version is refused so two tabs cannot overwrite each other.
+- Submitting needs: event name, type, venue, organizer name and email, expected attendance of at least 1, and all four times in order (setup, event start, event end, teardown). The reply names every problem at once.
+- An application can be withdrawn at any stage before it is rejected or issued.
+- Applicants only ever see their own applications.
+- Times are stored in UTC and shown in the browser's time zone. Attachments and the missing-attachment checks (APP-4, APP-5) come in a later change.
