@@ -32,6 +32,7 @@ class DemoUsers implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         ensure("applicant", "Demo Applicant", Role.APPLICANT, null);
+        ensure("applicant2", "Second Demo Applicant", Role.APPLICANT, null);
         ensure("coordinator", "Demo Coordinator", Role.COORDINATOR, null);
         ensure("admin", "Demo Administrator", Role.ADMIN, null);
         for (Department department : departments.findAll()) {

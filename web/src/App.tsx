@@ -6,8 +6,11 @@ import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { Route, Routes } from 'react-router';
 import { fetchCurrentUser } from './api/auth';
 import { fetchConfig } from './api/config';
+import ApplicationList from './features/applications/ApplicationList';
+import ApplicationPage from './features/applications/ApplicationPage';
 import SignedIn from './features/identity/SignedIn';
 import SignInForm from './features/identity/SignInForm';
 
@@ -45,6 +48,16 @@ export default function App() {
         )}
         {me.data === null && <SignInForm />}
         {me.data && <SignedIn user={me.data} />}
+        {me.data?.role === 'APPLICANT' && (
+          <Routes>
+            <Route path="/" element={<ApplicationList />} />
+            <Route path="/applications/:id" element={<ApplicationPage />} />
+            <Route path="*" element={<Alert severity="info">There is no such page.</Alert>} />
+          </Routes>
+        )}
+        {me.data && me.data.role !== 'APPLICANT' && (
+          <Typography>There are no screens for your role yet.</Typography>
+        )}
       </Container>
     </>
   );

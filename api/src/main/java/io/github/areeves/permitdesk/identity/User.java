@@ -38,6 +38,10 @@ public class User {
         this.department = department;
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public String getEmail() {
         return email;
     }

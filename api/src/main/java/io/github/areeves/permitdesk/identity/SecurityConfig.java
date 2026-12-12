@@ -26,6 +26,8 @@ class SecurityConfig {
                                         .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login")
                                         .permitAll()
+                                        .requestMatchers("/api/v1/applications/**")
+                                        .hasRole("APPLICANT")
                                         .anyRequest()
                                         .authenticated())
                 .csrf(csrf -> csrf.spa())

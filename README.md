@@ -2,7 +2,7 @@
 
 A permit desk for special events. Organizers apply to hold a street fair, 5K, film shoot or similar. City staff route, review and issue the permit. AI helps with the fiddly parts: drafting the application from a plain-language description and checking attachments for gaps. People make every decision.
 
-> **Status:** early. You can sign in, but you can't apply for anything yet.
+> **Status:** early. Applicants can draft, submit and withdraw applications; nobody can review them yet.
 
 The city (Urithiru by default, and configurable), its departments and all data in this project are fictional.
 

@@ -1,0 +1,157 @@
+package io.github.areeves.permitdesk.application;
+
+import io.github.areeves.permitdesk.common.ActorType;
+import io.github.areeves.permitdesk.identity.User;
+import io.github.areeves.permitdesk.identity.UserService;
+import io.github.areeves.permitdesk.venue.Venue;
+import io.github.areeves.permitdesk.venue.VenueService;
+import java.time.Clock;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/** Applicants' own applications. Someone else's application looks like it does not exist. */
+@Service
+class ApplicationService {
+
+    private final ApplicationRepository applications;
+    private final HistoryEntryRepository history;
+    private final UserService users;
+    private final VenueService venues;
+    private final Clock clock;
+
+    ApplicationService(
+            ApplicationRepository applications,
+            HistoryEntryRepository history,
+            UserService users,
+            VenueService venues,
+            Clock clock) {
+        this.applications = applications;
+        this.history = history;
+        this.users = users;
+        this.venues = venues;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    List<ApplicationSummary> list(String email) {
+        User user = users.requireByEmail(email);
+        return applications.findByOwnerIdOrderByUpdatedAtDesc(user.getId()).stream()
+                .map(ApplicationSummary::from)
+                .toList();
+    }
+
+    @Transactional
+    ApplicationView create(String email, ApplicationForm form) {
+        User user = users.requireByEmail(email);
+        var now = clock.instant();
+        Application application = new Application(user, now);
+        application.apply(form, venueFor(form), now);
+        applications.saveAndFlush(application);
+        record(application, user, HistoryAction.CREATED, null);
+        return ApplicationView.from(application);
+    }
+
+    @Transactional(readOnly = true)
+    ApplicationView get(String email, long id) {
+        return ApplicationView.from(owned(email, id));
+    }
+
+    @Transactional
+    ApplicationView update(String email, long id, ApplicationForm form) {
+        Application application = owned(email, id);
+        if (form.version() == null || form.version() != application.getVersion()) {
+            throw conflict("This application was changed elsewhere. Reload it and try again.");
+        }
+        if (!application.getStatus().isEditable()) {
+            throw conflict("This application can no longer be edited.");
+        }
+        application.apply(form, venueFor(form), clock.instant());
+        applications.saveAndFlush(application);
+        return ApplicationView.from(application);
+    }
+
+    @Transactional
+    ApplicationView submit(String email, long id) {
+        User user = users.requireByEmail(email);
+        Application application = owned(user, id);
+        requireMove(application, ApplicationStatus.SUBMITTED);
+        Map<String, String> problems = SubmissionCheck.problems(application);
+        if (!problems.isEmpty()) {
+            throw new ApplicationIncompleteException(problems);
+        }
+        return move(application, user, ApplicationStatus.SUBMITTED, HistoryAction.SUBMITTED);
+    }
+
+    @Transactional
+    ApplicationView withdraw(String email, long id) {
+        User user = users.requireByEmail(email);
+        Application application = owned(user, id);
+        requireMove(application, ApplicationStatus.WITHDRAWN);
+        return move(application, user, ApplicationStatus.WITHDRAWN, HistoryAction.WITHDRAWN);
+    }
+
+    @Transactional(readOnly = true)
+    List<HistoryView> history(String email, long id) {
+        Application application = owned(email, id);
+        return history.findByApplicationIdOrderByOccurredAtAscIdAsc(application.getId()).stream()
+                .map(HistoryView::from)
+                .toList();
+    }
+
+    private ApplicationView move(
+            Application application, User user, ApplicationStatus next, HistoryAction action) {
+        ApplicationStatus previous = application.getStatus();
+        application.moveTo(next, clock.instant());
+        applications.saveAndFlush(application);
+        record(application, user, action, previous);
+        return ApplicationView.from(application);
+    }
+
+    private void record(
+            Application application, User user, HistoryAction action, ApplicationStatus from) {
+        history.save(
+                new HistoryEntry(
+                        application,
+                        clock.instant(),
+                        ActorType.PERSON,
+                        user,
+                        action,
+                        from,
+                        application.getStatus()));
+    }
+
+    private void requireMove(Application application, ApplicationStatus next) {
+        if (!ApplicationWorkflow.canMove(application.getStatus(), next)) {
+            throw conflict(
+                    "An application that is %s cannot be moved to %s."
+                            .formatted(application.getStatus(), next));
+        }
+    }
+
+    private Venue venueFor(ApplicationForm form) {
+        if (form.venueId() == null) {
+            return null;
+        }
+        return venues.find(form.venueId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown venue."));
+    }
+
+    private Application owned(String email, long id) {
+        return owned(users.requireByEmail(email), id);
+    }
+
+    private Application owned(User user, long id) {
+        return applications
+                .findByIdAndOwnerId(id, user.getId())
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
+    }
+
+    private static ResponseStatusException conflict(String message) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, message);
+    }
+}

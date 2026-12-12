@@ -18,7 +18,7 @@ Seeded at startup when `app.demo-users.enabled` is true (the default). All share
 
 | Email | Role |
 | --- | --- |
-| `applicant@example.com` | Applicant |
+| `applicant@example.com`, `applicant2@example.com` | Applicant (two, to show that applicants only see their own applications) |
 | `coordinator@example.com` | Coordinator |
 | `police@example.com`, `fire@example.com`, `parks@example.com`, `transportation@example.com`, `health@example.com` | Reviewer for that department |
 | `admin@example.com` | Administrator |

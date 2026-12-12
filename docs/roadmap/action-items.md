@@ -18,7 +18,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 ## M2: Apply
 
 - [x] Sign-in and roles
-- [ ] Draft, edit and submit (APP-1, 3, 6)
+- [x] Draft, edit and submit (APP-1, 3, 6)
 - [ ] Attachments and missing-item checks (APP-4, 5)
 
 ## M3: Review and issue
