@@ -20,3 +20,11 @@ updates:
     directories: [/api, /web]
     schedule:
       interval: weekly
+    ignore:
+      # Move to a new Java or Node release by hand, together with CI and the docs.
+      # The maven tag carries the Java version too, so ignore that image entirely.
+      - dependency-name: maven
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
