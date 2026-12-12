@@ -142,7 +142,7 @@ class ApplicationApiTest {
     @Test
     void submittingACompleteDraftLocksItAndRecordsHistory() throws Exception {
         long id = createDraft("Complete");
-        save(id, completeForm("Complete", 1)).andExpect(status().isOk());
+        save(id, completeForm("Complete", 0)).andExpect(status().isOk());
 
         mvc.perform(post("/api/v1/applications/" + id + "/submit").session(applicant).with(csrf()))
                 .andExpect(status().isOk())
