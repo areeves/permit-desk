@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /**
- * Every editable detail. Empty means not filled in yet. {@code version} is only used when
+ * Every editable detail. Empty means not filled in yet; a missing flag counts as false. {@code version} is only used when
  * updating, and must match the version last read.
  */
 record ApplicationForm(
@@ -21,10 +21,10 @@ record ApplicationForm(
         Instant eventEnd,
         Instant teardownEnd,
         @PositiveOrZero @Max(1_000_000) Integer expectedAttendance,
-        boolean roadClosure,
-        boolean alcohol,
-        boolean foodVendors,
-        boolean amplifiedSound,
-        boolean tents,
-        boolean openFlame,
+        Boolean roadClosure,
+        Boolean alcohol,
+        Boolean foodVendors,
+        Boolean amplifiedSound,
+        Boolean tents,
+        Boolean openFlame,
         Long version) {}

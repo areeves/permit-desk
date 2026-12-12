@@ -80,12 +80,12 @@ class Application {
         this.eventEnd = form.eventEnd();
         this.teardownEnd = form.teardownEnd();
         this.expectedAttendance = form.expectedAttendance();
-        this.roadClosure = form.roadClosure();
-        this.alcohol = form.alcohol();
-        this.foodVendors = form.foodVendors();
-        this.amplifiedSound = form.amplifiedSound();
-        this.tents = form.tents();
-        this.openFlame = form.openFlame();
+        this.roadClosure = Boolean.TRUE.equals(form.roadClosure());
+        this.alcohol = Boolean.TRUE.equals(form.alcohol());
+        this.foodVendors = Boolean.TRUE.equals(form.foodVendors());
+        this.amplifiedSound = Boolean.TRUE.equals(form.amplifiedSound());
+        this.tents = Boolean.TRUE.equals(form.tents());
+        this.openFlame = Boolean.TRUE.equals(form.openFlame());
         this.updatedAt = now;
     }
 
