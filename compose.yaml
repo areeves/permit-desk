@@ -20,6 +20,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-permitdesk}
       # Passed through only when set, so the default stays in application.yaml.
       CITY_NAME:
+      DEMO_PASSWORD:
+      DEMO_USERS_ENABLED:
     depends_on:
       db:
         condition: service_healthy

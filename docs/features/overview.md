@@ -17,6 +17,7 @@ Permitting an event involves several departments, many documents and repeated ba
 
 The MVP is one complete path: apply, check, route, review, issue.
 
+- [Sign-in and roles](sign-in.md)
 - [Applications](applications.md)
 - [Review and issuance](review-workflow.md)
 - [AI assistance](ai-assistance.md)

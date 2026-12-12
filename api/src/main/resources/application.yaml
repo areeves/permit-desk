@@ -1,6 +1,15 @@
 app:
   city:
     name: ${CITY_NAME:Urithiru}
+  demo-users:
+    enabled: ${DEMO_USERS_ENABLED:true}
+    password: ${DEMO_PASSWORD:permitdesk-demo}
+
+server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
 
 spring:
   application:
@@ -9,6 +18,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/permitdesk}
     username: ${DB_USER:permitdesk}
     password: ${DB_PASSWORD:permitdesk}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
   mvc:
     problemdetails:
       enabled: true
