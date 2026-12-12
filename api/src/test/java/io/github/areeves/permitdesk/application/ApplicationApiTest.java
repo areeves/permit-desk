@@ -1,9 +1,9 @@
 package io.github.areeves.permitdesk.application;
 
 import static io.github.areeves.permitdesk.TestSessions.signIn;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -92,7 +92,8 @@ class ApplicationApiTest {
                                 .session(applicant)
                                 .with(csrf())
                                 .contentType(APPLICATION_JSON)
-                                .content("""
+                                .content(
+                                        """
                                         {"eventName": "  Renamed  ", "organizerPhone": "",
                                          "tents": true, "version": 0}
                                         """))
@@ -163,12 +164,18 @@ class ApplicationApiTest {
     void aDraftCanBeWithdrawnButNotTwice() throws Exception {
         long id = createDraft("Withdraw");
 
-        mvc.perform(post("/api/v1/applications/" + id + "/withdraw").session(applicant).with(csrf()))
+        mvc.perform(
+                        post("/api/v1/applications/" + id + "/withdraw")
+                                .session(applicant)
+                                .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("WITHDRAWN"))
                 .andExpect(jsonPath("$.withdrawable").value(false));
 
-        mvc.perform(post("/api/v1/applications/" + id + "/withdraw").session(applicant).with(csrf()))
+        mvc.perform(
+                        post("/api/v1/applications/" + id + "/withdraw")
+                                .session(applicant)
+                                .with(csrf()))
                 .andExpect(status().isConflict());
     }
 
@@ -215,12 +222,12 @@ class ApplicationApiTest {
 
     private String completeForm(String eventName, long version) {
         return """
-                {"eventName": "%s", "eventType": "STREET_FAIR", "venueId": %d,
-                 "organizerName": "Pat Organizer", "organizerEmail": "pat@example.com",
-                 "setupStart": "2027-06-01T08:00:00Z", "eventStart": "2027-06-01T10:00:00Z",
-                 "eventEnd": "2027-06-01T16:00:00Z", "teardownEnd": "2027-06-01T18:00:00Z",
-                 "expectedAttendance": 300, "foodVendors": true, "version": %d}
-                """
+        {"eventName": "%s", "eventType": "STREET_FAIR", "venueId": %d,
+         "organizerName": "Pat Organizer", "organizerEmail": "pat@example.com",
+         "setupStart": "2027-06-01T08:00:00Z", "eventStart": "2027-06-01T10:00:00Z",
+         "eventEnd": "2027-06-01T16:00:00Z", "teardownEnd": "2027-06-01T18:00:00Z",
+         "expectedAttendance": 300, "foodVendors": true, "version": %d}
+        """
                 .formatted(eventName, venueId, version);
     }
 }

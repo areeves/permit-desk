@@ -137,7 +137,8 @@ class ApplicationService {
             return null;
         }
         return venues.find(form.venueId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown venue."));
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown venue."));
     }
 
     private Application owned(String email, long id) {
@@ -147,8 +148,8 @@ class ApplicationService {
     private Application owned(User user, long id) {
         return applications
                 .findByIdAndOwnerId(id, user.getId())
-                .orElseThrow(
-                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
     }
 
     private static ResponseStatusException conflict(String message) {
