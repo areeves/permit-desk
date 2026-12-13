@@ -32,6 +32,9 @@ export function stubApi(routes: Record<string, Handler>): Call[] {
 }
 
 function parse(body: BodyInit | null | undefined): unknown {
+  if (body instanceof FormData) {
+    return body;
+  }
   return typeof body === 'string' ? JSON.parse(body) : undefined;
 }
 

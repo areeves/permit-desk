@@ -28,23 +28,34 @@ export async function csrfToken(): Promise<string> {
   return readCookie('XSRF-TOKEN') ?? '';
 }
 
-/** Calls the API with JSON in and out, and throws an ApiError for any failure. */
-export async function apiRequest<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {};
+async function send<T>(
+  method: string,
+  url: string,
+  headers: Record<string, string>,
+  body?: BodyInit,
+): Promise<T> {
   if (method !== 'GET') {
     headers['X-XSRF-TOKEN'] = await csrfToken();
   }
-  if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-  }
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const response = await fetch(url, { method, headers, body });
   if (!response.ok) {
     const isJson = response.headers.get('Content-Type')?.includes('json');
     throw new ApiError(response.status, isJson ? ((await response.json()) as Problem) : null);
   }
-  return (await response.json()) as T;
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** Calls the API with JSON in and out, and throws an ApiError for any failure. */
+export function apiRequest<T>(method: string, url: string, body?: unknown): Promise<T> {
+  return send<T>(
+    method,
+    url,
+    body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body === undefined ? undefined : JSON.stringify(body),
+  );
+}
+
+/** Sends a file. The browser adds the multipart content type and boundary itself. */
+export function apiUpload<T>(url: string, form: FormData): Promise<T> {
+  return send<T>('POST', url, {}, form);
 }

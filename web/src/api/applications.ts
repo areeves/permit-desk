@@ -1,4 +1,4 @@
-import { apiRequest } from './http';
+import { apiRequest, apiUpload } from './http';
 
 export type Status =
   | 'DRAFT'
@@ -86,3 +86,35 @@ export const withdrawApplication = (id: number) =>
 export const listHistory = (id: number) =>
   apiRequest<HistoryEntry[]>('GET', `${base}/${id}/history`);
 export const listVenues = () => apiRequest<Venue[]>('GET', '/api/v1/venues');
+
+export type AttachmentKind = 'INSURANCE_CERTIFICATE' | 'SITE_PLAN' | 'ROUTE_MAP';
+
+export interface AttachmentInfo {
+  id: number;
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
+/** One kind of document: whether it is needed, why, and what has been uploaded. */
+export interface Requirement {
+  kind: AttachmentKind;
+  label: string;
+  required: boolean;
+  reason: string | null;
+  attachment: AttachmentInfo | null;
+}
+
+export const listAttachments = (id: number) =>
+  apiRequest<Requirement[]>('GET', `${base}/${id}/attachments`);
+export const uploadAttachment = (id: number, kind: AttachmentKind, file: File) => {
+  const form = new FormData();
+  form.set('kind', kind);
+  form.set('file', file);
+  return apiUpload<AttachmentInfo>(`${base}/${id}/attachments`, form);
+};
+export const deleteAttachment = (id: number, attachmentId: number) =>
+  apiRequest<void>('DELETE', `${base}/${id}/attachments/${attachmentId}`);
+export const attachmentUrl = (id: number, attachmentId: number) =>
+  `${base}/${id}/attachments/${attachmentId}/content`;

@@ -1,6 +1,8 @@
 app:
   city:
     name: ${CITY_NAME:Urithiru}
+  storage:
+    directory: ${STORAGE_DIR:uploads}
   demo-users:
     enabled: ${DEMO_USERS_ENABLED:true}
     password: ${DEMO_PASSWORD:permitdesk-demo}
@@ -18,6 +20,10 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/permitdesk}
     username: ${DB_USER:permitdesk}
     password: ${DB_PASSWORD:permitdesk}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   jpa:
     open-in-view: false
     hibernate:

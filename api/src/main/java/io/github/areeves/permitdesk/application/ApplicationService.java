@@ -6,8 +6,11 @@ import io.github.areeves.permitdesk.identity.UserService;
 import io.github.areeves.permitdesk.venue.Venue;
 import io.github.areeves.permitdesk.venue.VenueService;
 import java.time.Clock;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +22,7 @@ class ApplicationService {
 
     private final ApplicationRepository applications;
     private final HistoryEntryRepository history;
+    private final AttachmentRepository attachments;
     private final UserService users;
     private final VenueService venues;
     private final Clock clock;
@@ -26,11 +30,13 @@ class ApplicationService {
     ApplicationService(
             ApplicationRepository applications,
             HistoryEntryRepository history,
+            AttachmentRepository attachments,
             UserService users,
             VenueService venues,
             Clock clock) {
         this.applications = applications;
         this.history = history;
+        this.attachments = attachments;
         this.users = users;
         this.venues = venues;
         this.clock = clock;
@@ -79,7 +85,8 @@ class ApplicationService {
         User user = users.requireByEmail(email);
         Application application = owned(user, id);
         requireMove(application, ApplicationStatus.SUBMITTED);
-        Map<String, String> problems = SubmissionCheck.problems(application);
+        Map<String, String> problems = new LinkedHashMap<>(SubmissionCheck.problems(application));
+        problems.putAll(AttachmentRequirements.missing(application, uploadedKinds(id)));
         if (!problems.isEmpty()) {
             throw new ApplicationIncompleteException(problems);
         }
@@ -124,6 +131,12 @@ class ApplicationService {
                         application.getStatus()));
     }
 
+    private Set<AttachmentKind> uploadedKinds(long applicationId) {
+        return attachments.findByApplicationId(applicationId).stream()
+                .map(Attachment::getKind)
+                .collect(Collectors.toSet());
+    }
+
     private void requireMove(Application application, ApplicationStatus next) {
         if (!ApplicationWorkflow.canMove(application.getStatus(), next)) {
             throw conflict(
@@ -141,11 +154,11 @@ class ApplicationService {
                         new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown venue."));
     }
 
-    private Application owned(String email, long id) {
+    Application owned(String email, long id) {
         return owned(users.requireByEmail(email), id);
     }
 
-    private Application owned(User user, long id) {
+    Application owned(User user, long id) {
         return applications
                 .findByIdAndOwnerId(id, user.getId())
                 .orElseThrow(() ->

@@ -25,6 +25,7 @@ import {
   type Venue,
 } from '../../api/applications';
 import { ApiError } from '../../api/http';
+import AttachmentsPanel from './AttachmentsPanel';
 import { toFields, toFormState, type FormState } from './formState';
 import { eventTypeLabels, flagLabels, statusLabels } from './labels';
 
@@ -52,6 +53,7 @@ export default function ApplicationEditor({ application, venues }: Props) {
   function remember(saved: Application) {
     queryClient.setQueryData(['application', String(saved.id)], saved);
     void queryClient.invalidateQueries({ queryKey: ['applications'] });
+    void queryClient.invalidateQueries({ queryKey: ['attachments', saved.id] });
   }
 
   async function run(action: () => Promise<Application>, success: string | null) {
@@ -210,6 +212,8 @@ export default function ApplicationEditor({ application, venues }: Props) {
           )}
         </Stack>
       </Box>
+
+      <AttachmentsPanel application={application} errors={errors} />
 
       <Dialog open={confirmingWithdraw} onClose={() => setConfirmingWithdraw(false)}>
         <DialogTitle>Withdraw this application?</DialogTitle>
