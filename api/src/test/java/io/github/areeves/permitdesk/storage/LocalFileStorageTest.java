@@ -15,7 +15,8 @@ class LocalFileStorageTest {
 
     @Test
     void storesAndReadsBack() throws IOException {
-        LocalFileStorage storage = new LocalFileStorage(new StorageProperties(directory.toString()));
+        LocalFileStorage storage =
+                new LocalFileStorage(new StorageProperties(directory.toString()));
 
         String key = storage.save(new ByteArrayInputStream("hello".getBytes()));
 
@@ -25,7 +26,8 @@ class LocalFileStorageTest {
 
     @Test
     void deletingTwiceIsFine() {
-        LocalFileStorage storage = new LocalFileStorage(new StorageProperties(directory.toString()));
+        LocalFileStorage storage =
+                new LocalFileStorage(new StorageProperties(directory.toString()));
         String key = storage.save(new ByteArrayInputStream("x".getBytes()));
 
         storage.delete(key);
@@ -45,7 +47,8 @@ class LocalFileStorageTest {
 
     @Test
     void refusesKeysThatEscapeTheDirectory() {
-        LocalFileStorage storage = new LocalFileStorage(new StorageProperties(directory.toString()));
+        LocalFileStorage storage =
+                new LocalFileStorage(new StorageProperties(directory.toString()));
 
         assertThatThrownBy(() -> storage.open("../secret"))
                 .isInstanceOf(IllegalArgumentException.class);

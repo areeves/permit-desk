@@ -56,16 +56,15 @@ class AttachmentService {
                 attachments.findByApplicationId(id).stream()
                         .collect(Collectors.toMap(Attachment::getKind, Function.identity()));
         return Arrays.stream(AttachmentKind.values())
-                .map(
-                        kind ->
-                                new RequirementView(
-                                        kind,
-                                        kind.label(),
-                                        required.containsKey(kind),
-                                        required.get(kind),
-                                        Optional.ofNullable(uploaded.get(kind))
-                                                .map(AttachmentView::from)
-                                                .orElse(null)))
+                .map(kind ->
+                        new RequirementView(
+                                kind,
+                                kind.label(),
+                                required.containsKey(kind),
+                                required.get(kind),
+                                Optional.ofNullable(uploaded.get(kind))
+                                        .map(AttachmentView::from)
+                                        .orElse(null)))
                 .toList();
     }
 
@@ -143,11 +142,10 @@ class AttachmentService {
         }
         try (InputStream in = file.getInputStream()) {
             return FileChecks.detectType(in.readNBytes(FileChecks.SNIFF_BYTES))
-                    .orElseThrow(
-                            () ->
-                                    new ResponseStatusException(
-                                            HttpStatusCode.valueOf(415),
-                                            "Upload a PDF, PNG or JPEG file."));
+                    .orElseThrow(() ->
+                            new ResponseStatusException(
+                                    HttpStatusCode.valueOf(415),
+                                    "Upload a PDF, PNG or JPEG file."));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -47,12 +47,12 @@ final class ApplicationFixtures {
 
     static String completeForm(String eventName, long venueId, long version, String extra) {
         return """
-                {"eventName": "%s", "eventType": "STREET_FAIR", "venueId": %d,
-                 "organizerName": "Pat Organizer", "organizerEmail": "pat@example.com",
-                 "setupStart": "2027-06-01T08:00:00Z", "eventStart": "2027-06-01T10:00:00Z",
-                 "eventEnd": "2027-06-01T16:00:00Z", "teardownEnd": "2027-06-01T18:00:00Z",
-                 "expectedAttendance": 300, %s "version": %d}
-                """
+        {"eventName": "%s", "eventType": "STREET_FAIR", "venueId": %d,
+         "organizerName": "Pat Organizer", "organizerEmail": "pat@example.com",
+         "setupStart": "2027-06-01T08:00:00Z", "eventStart": "2027-06-01T10:00:00Z",
+         "eventEnd": "2027-06-01T16:00:00Z", "teardownEnd": "2027-06-01T18:00:00Z",
+         "expectedAttendance": 300, %s "version": %d}
+        """
                 .formatted(eventName, venueId, extra, version);
     }
 
@@ -60,7 +60,9 @@ final class ApplicationFixtures {
             throws Exception {
         mvc.perform(
                         multipart("/api/v1/applications/" + id + "/attachments")
-                                .file(new MockMultipartFile("file", "doc.pdf", "application/pdf", PDF))
+                                .file(
+                                        new MockMultipartFile(
+                                                "file", "doc.pdf", "application/pdf", PDF))
                                 .param("kind", kind)
                                 .session(session)
                                 .with(csrf()))

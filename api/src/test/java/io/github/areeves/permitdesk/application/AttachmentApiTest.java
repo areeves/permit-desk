@@ -32,7 +32,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 @SpringBootTest(
         properties = {
@@ -67,8 +67,9 @@ class AttachmentApiTest {
                 .andExpect(jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].required").value(true))
                 .andExpect(jsonPath("$[?(@.kind=='SITE_PLAN')].required").value(false))
                 .andExpect(jsonPath("$[?(@.kind=='ROUTE_MAP')].required").value(false))
-                .andExpect(jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].label")
-                        .value("Certificate of insurance"));
+                .andExpect(
+                        jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].label")
+                                .value("Certificate of insurance"));
     }
 
     @Test
@@ -79,11 +80,13 @@ class AttachmentApiTest {
 
         mvc.perform(get(attachments(id)).session(applicant))
                 .andExpect(jsonPath("$[?(@.kind=='SITE_PLAN')].required").value(true))
-                .andExpect(jsonPath("$[?(@.kind=='SITE_PLAN')].reason")
-                        .value("Needed because the event has tents."))
+                .andExpect(
+                        jsonPath("$[?(@.kind=='SITE_PLAN')].reason")
+                                .value("Needed because the event has tents."))
                 .andExpect(jsonPath("$[?(@.kind=='ROUTE_MAP')].required").value(true))
-                .andExpect(jsonPath("$[?(@.kind=='ROUTE_MAP')].reason")
-                        .value("Needed because the event closes a road."));
+                .andExpect(
+                        jsonPath("$[?(@.kind=='ROUTE_MAP')].reason")
+                                .value("Needed because the event closes a road."));
     }
 
     @Test
@@ -97,8 +100,9 @@ class AttachmentApiTest {
                 .andExpect(jsonPath("$.sizeBytes").value(PDF.length));
 
         mvc.perform(get(attachments(id)).session(applicant))
-                .andExpect(jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].attachment.filename")
-                        .value("cert.pdf"));
+                .andExpect(
+                        jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].attachment.filename")
+                                .value("cert.pdf"));
     }
 
     @Test
@@ -107,7 +111,8 @@ class AttachmentApiTest {
 
         mvc.perform(upload(id, "SITE_PLAN", "plan.pdf", "just some text".getBytes()))
                 .andExpect(status().isUnsupportedMediaType());
-        mvc.perform(upload(id, "SITE_PLAN", "plan.png", PNG)).andExpect(status().isCreated())
+        mvc.perform(upload(id, "SITE_PLAN", "plan.png", PNG))
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.contentType").value("image/png"));
     }
 
@@ -131,8 +136,9 @@ class AttachmentApiTest {
                 .andExpect(status().isCreated());
 
         mvc.perform(get(attachments(id)).session(applicant))
-                .andExpect(jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].attachment.filename")
-                        .value("new.png"));
+                .andExpect(
+                        jsonPath("$[?(@.kind=='INSURANCE_CERTIFICATE')].attachment.filename")
+                                .value("new.png"));
     }
 
     @Test
@@ -162,10 +168,12 @@ class AttachmentApiTest {
 
         mvc.perform(post("/api/v1/applications/" + id + "/submit").session(applicant).with(csrf()))
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.errors['attachments.INSURANCE_CERTIFICATE']")
-                        .value("Upload the certificate of insurance."))
-                .andExpect(jsonPath("$.errors['attachments.ROUTE_MAP']")
-                        .value("Upload the route map."))
+                .andExpect(
+                        jsonPath("$.errors['attachments.INSURANCE_CERTIFICATE']")
+                                .value("Upload the certificate of insurance."))
+                .andExpect(
+                        jsonPath("$.errors['attachments.ROUTE_MAP']")
+                                .value("Upload the route map."))
                 .andExpect(jsonPath("$.errors.eventName").doesNotExist());
 
         uploadPdf(mvc, applicant, id, "INSURANCE_CERTIFICATE");
@@ -220,7 +228,9 @@ class AttachmentApiTest {
                 .andExpect(status().isNotFound());
         mvc.perform(
                         multipart(attachments(id))
-                                .file(new MockMultipartFile("file", "x.pdf", "application/pdf", PDF))
+                                .file(
+                                        new MockMultipartFile(
+                                                "file", "x.pdf", "application/pdf", PDF))
                                 .param("kind", "SITE_PLAN")
                                 .session(other)
                                 .with(csrf()))
@@ -231,7 +241,7 @@ class AttachmentApiTest {
         return "/api/v1/applications/" + id + "/attachments";
     }
 
-    private MockHttpServletRequestBuilder upload(
+    private MockMultipartHttpServletRequestBuilder upload(
             long id, String kind, String filename, byte[] bytes) {
         return multipart(attachments(id))
                 .file(new MockMultipartFile("file", filename, "application/octet-stream", bytes))
