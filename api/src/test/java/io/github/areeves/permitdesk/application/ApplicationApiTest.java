@@ -149,6 +149,8 @@ class ApplicationApiTest {
         long id = createDraft("Complete");
         save(id, completeForm("Complete", 0)).andExpect(status().isOk());
         ApplicationFixtures.uploadPdf(mvc, applicant, id, "INSURANCE_CERTIFICATE");
+        // The form has food vendors, which also needs a site plan.
+        ApplicationFixtures.uploadPdf(mvc, applicant, id, "SITE_PLAN");
 
         mvc.perform(post("/api/v1/applications/" + id + "/submit").session(applicant).with(csrf()))
                 .andExpect(status().isOk())
