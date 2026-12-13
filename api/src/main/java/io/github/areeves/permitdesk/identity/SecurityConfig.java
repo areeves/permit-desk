@@ -14,8 +14,8 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 /**
- * Session cookie sign-in for the single-page app. Every response is a status code, never a
- * redirect or a login page.
+ * Session cookie sign-in for the single-page app. Every response is a status code, never a redirect
+ * or a login page.
  */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
@@ -42,16 +42,15 @@ class SecurityConfig {
 
     /** Add a role rule here when an area of the API belongs to one role. */
     private static void requireSignInExceptWhereListed(HttpSecurity http) {
-        http.authorizeHttpRequests(
-                requests ->
-                        requests.requestMatchers("/actuator/health", "/api/v1/config", "/error")
-                                .permitAll()
-                                .requestMatchers(HttpMethod.POST, LOGIN_URL)
-                                .permitAll()
-                                .requestMatchers("/api/v1/applications/**")
-                                .hasRole("APPLICANT")
-                                .anyRequest()
-                                .authenticated());
+        http.authorizeHttpRequests(requests ->
+                requests.requestMatchers("/actuator/health", "/api/v1/config", "/error")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, LOGIN_URL)
+                        .permitAll()
+                        .requestMatchers("/api/v1/applications/**")
+                        .hasRole("APPLICANT")
+                        .anyRequest()
+                        .authenticated());
     }
 
     /** The web app reads a token from a cookie and sends it back in a header. */
@@ -60,27 +59,23 @@ class SecurityConfig {
     }
 
     private static void answerUnauthenticatedWith401(HttpSecurity http) {
-        http.exceptionHandling(
-                errors ->
-                        errors.authenticationEntryPoint(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+        http.exceptionHandling(errors ->
+                errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
     }
 
     private static void signInWithStatusCodes(HttpSecurity http) {
-        http.formLogin(
-                form ->
-                        form.loginProcessingUrl(LOGIN_URL)
-                                .successHandler(SIGNED_IN)
-                                .failureHandler(SIGN_IN_FAILED));
+        http.formLogin(form ->
+                form.loginProcessingUrl(LOGIN_URL)
+                        .successHandler(SIGNED_IN)
+                        .failureHandler(SIGN_IN_FAILED));
     }
 
     private static void signOutWithStatusCode(HttpSecurity http) {
-        http.logout(
-                logout ->
-                        logout.logoutUrl(LOGOUT_URL)
-                                .logoutSuccessHandler(
-                                        new HttpStatusReturningLogoutSuccessHandler(
-                                                HttpStatus.NO_CONTENT)));
+        http.logout(logout ->
+                logout.logoutUrl(LOGOUT_URL)
+                        .logoutSuccessHandler(
+                                new HttpStatusReturningLogoutSuccessHandler(
+                                        HttpStatus.NO_CONTENT)));
     }
 
     @Bean

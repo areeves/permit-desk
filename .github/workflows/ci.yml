@@ -21,10 +21,6 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: TEMP print formatting patch
-        run: |
-          mvn -B -ntp -q spotless:apply
-          git diff | sed 's/^/PATCH|/'
       - run: mvn -B -ntp verify
 
   web:
