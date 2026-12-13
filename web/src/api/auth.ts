@@ -1,3 +1,5 @@
+import { csrfToken } from './http';
+
 export interface CurrentUser {
   email: string;
   displayName: string;
@@ -41,17 +43,4 @@ export async function signOut(): Promise<void> {
 
 async function post(url: string, body?: URLSearchParams): Promise<Response> {
   return fetch(url, { method: 'POST', body, headers: { 'X-XSRF-TOKEN': await csrfToken() } });
-}
-
-async function csrfToken(): Promise<string> {
-  if (!readCookie('XSRF-TOKEN')) {
-    // Any response from the API sets the cookie.
-    await fetch('/api/v1/config');
-  }
-  return readCookie('XSRF-TOKEN') ?? '';
-}
-
-function readCookie(name: string): string | undefined {
-  const pair = document.cookie.split('; ').find((entry) => entry.startsWith(`${name}=`));
-  return pair && decodeURIComponent(pair.slice(name.length + 1));
 }

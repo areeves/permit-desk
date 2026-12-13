@@ -19,37 +19,30 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(
-                        requests ->
-                                requests.requestMatchers(
-                                                "/actuator/health", "/api/v1/config", "/error")
-                                        .permitAll()
-                                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login")
-                                        .permitAll()
-                                        .anyRequest()
-                                        .authenticated())
+        return http.authorizeHttpRequests(requests ->
+                        requests.requestMatchers("/actuator/health", "/api/v1/config", "/error")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login")
+                                .permitAll()
+                                .requestMatchers("/api/v1/applications/**")
+                                .hasRole("APPLICANT")
+                                .anyRequest()
+                                .authenticated())
                 .csrf(csrf -> csrf.spa())
-                .exceptionHandling(
-                        errors ->
-                                errors.authenticationEntryPoint(
-                                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .formLogin(
-                        form ->
-                                form.loginProcessingUrl("/api/v1/auth/login")
-                                        .successHandler(
-                                                (request, response, authentication) ->
-                                                        response.setStatus(
-                                                                HttpStatus.NO_CONTENT.value()))
-                                        .failureHandler(
-                                                (request, response, exception) ->
-                                                        response.setStatus(
-                                                                HttpStatus.UNAUTHORIZED.value())))
-                .logout(
-                        logout ->
-                                logout.logoutUrl("/api/v1/auth/logout")
-                                        .logoutSuccessHandler(
-                                                new HttpStatusReturningLogoutSuccessHandler(
-                                                        HttpStatus.NO_CONTENT)))
+                .exceptionHandling(errors ->
+                        errors.authenticationEntryPoint(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .formLogin(form ->
+                        form.loginProcessingUrl("/api/v1/auth/login")
+                                .successHandler((request, response, authentication) ->
+                                        response.setStatus(HttpStatus.NO_CONTENT.value()))
+                                .failureHandler((request, response, exception) ->
+                                        response.setStatus(HttpStatus.UNAUTHORIZED.value())))
+                .logout(logout ->
+                        logout.logoutUrl("/api/v1/auth/logout")
+                                .logoutSuccessHandler(
+                                        new HttpStatusReturningLogoutSuccessHandler(
+                                                HttpStatus.NO_CONTENT)))
                 .build();
     }
 
@@ -62,13 +55,12 @@ class SecurityConfig {
     UserDetailsService userDetailsService(UserRepository users) {
         return email ->
                 users.findByEmailIgnoreCase(email)
-                        .map(
-                                user ->
-                                        org.springframework.security.core.userdetails.User
-                                                .withUsername(user.getEmail())
-                                                .password(user.getPasswordHash())
-                                                .roles(user.getRole().name())
-                                                .build())
+                        .map(user ->
+                                org.springframework.security.core.userdetails.User.withUsername(
+                                                user.getEmail())
+                                        .password(user.getPasswordHash())
+                                        .roles(user.getRole().name())
+                                        .build())
                         .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
     }
 }
