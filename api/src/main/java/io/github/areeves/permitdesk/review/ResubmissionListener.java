@@ -11,8 +11,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Puts a resubmitted application back in front of the departments that need to see it again. Runs in
- * the applicant's transaction.
+ * Puts a resubmitted application back in front of the departments that need to see it again. Runs
+ * in the applicant's transaction.
  */
 @Component
 class ResubmissionListener {

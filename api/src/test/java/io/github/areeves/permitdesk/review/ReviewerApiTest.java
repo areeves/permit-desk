@@ -174,12 +174,7 @@ class ReviewerApiTest {
     private long inReview(String departmentsJson) throws Exception {
         long id =
                 submitComplete(
-                        mvc,
-                        applicant,
-                        venueId,
-                        "Review " + System.nanoTime(),
-                        "",
-                        "2027-06-01");
+                        mvc, applicant, venueId, "Review " + System.nanoTime(), "", "2027-06-01");
         mvc.perform(
                         put("/api/v1/coordinator/applications/" + id + "/routing")
                                 .session(coordinator)

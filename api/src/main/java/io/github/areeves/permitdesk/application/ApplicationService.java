@@ -87,8 +87,7 @@ public class ApplicationService {
         User actor = users.requireByEmail(actorEmail);
         Application application = visibleToStaff(id);
         requireMove(application, ApplicationStatus.IN_REVIEW);
-        return move(
-                application, actor, ApplicationStatus.IN_REVIEW, HistoryAction.ROUTED, null);
+        return move(application, actor, ApplicationStatus.IN_REVIEW, HistoryAction.ROUTED, null);
     }
 
     /** Applications that departments are reviewing now, soonest event first. */
@@ -196,8 +195,7 @@ public class ApplicationService {
         User user = users.requireByEmail(email);
         Application application = owned(user, id);
         requireMove(application, ApplicationStatus.WITHDRAWN);
-        return move(
-                application, user, ApplicationStatus.WITHDRAWN, HistoryAction.WITHDRAWN, null);
+        return move(application, user, ApplicationStatus.WITHDRAWN, HistoryAction.WITHDRAWN, null);
     }
 
     @Transactional(readOnly = true)
