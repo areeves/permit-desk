@@ -24,7 +24,11 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest(properties = "app.demo-users.password=test-password")
+@SpringBootTest(
+        properties = {
+            "app.demo-users.password=test-password",
+            "app.storage.directory=target/test-uploads"
+        })
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)
 class ApplicationApiTest {
@@ -144,6 +148,9 @@ class ApplicationApiTest {
     void submittingACompleteDraftLocksItAndRecordsHistory() throws Exception {
         long id = createDraft("Complete");
         save(id, completeForm("Complete", 0)).andExpect(status().isOk());
+        ApplicationFixtures.uploadPdf(mvc, applicant, id, "INSURANCE_CERTIFICATE");
+        // The form has food vendors, which also needs a site plan.
+        ApplicationFixtures.uploadPdf(mvc, applicant, id, "SITE_PLAN");
 
         mvc.perform(post("/api/v1/applications/" + id + "/submit").session(applicant).with(csrf()))
                 .andExpect(status().isOk())

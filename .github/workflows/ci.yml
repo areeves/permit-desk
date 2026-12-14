@@ -68,6 +68,20 @@ jobs:
             -d '{"eventName":"Smoke fair"}' http://localhost:3000/api/v1/applications \
             | grep -q '"status":"DRAFT"'
           curl -fsS -b jar http://localhost:3000/api/v1/applications | grep -q 'Smoke fair'
+      - name: Upload and download a document through the proxy
+        run: |
+          token=$(awk '$6 == "XSRF-TOKEN" { print $7 }' jar)
+          id=$(curl -fsS -b jar http://localhost:3000/api/v1/applications \
+            | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+          printf '%%PDF-1.4\nsmoke test\n' > cert.pdf
+          head -c 5000000 /dev/zero >> cert.pdf
+          aid=$(curl -fsS -c jar -b jar -H "X-XSRF-TOKEN: $token" \
+            -F kind=INSURANCE_CERTIFICATE -F 'file=@cert.pdf;type=application/pdf' \
+            "http://localhost:3000/api/v1/applications/$id/attachments" \
+            | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+          curl -fsS -b jar \
+            "http://localhost:3000/api/v1/applications/$id/attachments/$aid/content" \
+            | cmp - cert.pdf
       - if: failure()
         run: |
           docker compose logs

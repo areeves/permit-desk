@@ -6,8 +6,8 @@ Folders appear as they are needed.
 permit-desk/
 ├── api/                      Spring Boot service
 │   └── src/main/java/.../permitdesk/
-│       ├── application/      applications and their lifecycle
-│       ├── attachment/       uploads and storage
+│       ├── application/      applications, their lifecycle and their documents
+│       ├── storage/          where uploaded files live, behind an interface
 │       ├── review/           routing, department reviews
 │       ├── venue/            venues and clash detection
 │       ├── ai/               provider interface, Ollama and fake adapters

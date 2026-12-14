@@ -29,6 +29,15 @@ export const flagLabels: Record<FlagName, string> = {
   openFlame: 'Uses open flame',
 };
 
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} bytes`;
+  }
+  return bytes < 1024 * 1024
+    ? `${Math.round(bytes / 1024)} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function formatDateTime(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : 'Not set';
 }
