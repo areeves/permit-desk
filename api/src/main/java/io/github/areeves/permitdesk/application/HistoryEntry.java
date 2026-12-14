@@ -45,6 +45,8 @@ class HistoryEntry {
     @Enumerated(EnumType.STRING)
     private ApplicationStatus toStatus;
 
+    private String comment;
+
     protected HistoryEntry() {}
 
     HistoryEntry(
@@ -54,7 +56,8 @@ class HistoryEntry {
             User actor,
             HistoryAction action,
             ApplicationStatus fromStatus,
-            ApplicationStatus toStatus) {
+            ApplicationStatus toStatus,
+            String comment) {
         this.application = application;
         this.occurredAt = occurredAt;
         this.actorType = actorType;
@@ -62,6 +65,7 @@ class HistoryEntry {
         this.action = action;
         this.fromStatus = fromStatus;
         this.toStatus = toStatus;
+        this.comment = comment;
     }
 
     Instant getOccurredAt() {
@@ -86,5 +90,9 @@ class HistoryEntry {
 
     ApplicationStatus getToStatus() {
         return toStatus;
+    }
+
+    String getComment() {
+        return comment;
     }
 }

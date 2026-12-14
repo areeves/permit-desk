@@ -9,6 +9,7 @@ import ApplicationPage from './ApplicationPage';
 const draft: Application = {
   id: 7,
   version: 3,
+  revision: 1,
   status: 'DRAFT',
   editable: true,
   withdrawable: true,
@@ -43,6 +44,7 @@ const history = [
     action: 'CREATED',
     fromStatus: null,
     toStatus: 'DRAFT',
+    comment: null,
   },
 ];
 
@@ -141,4 +143,26 @@ test('says so when the application does not exist', async () => {
   });
 
   expect(await screen.findByText('There is no such application.')).toBeInTheDocument();
+});
+
+test('shows the change request and offers to resubmit', async () => {
+  const returned = { ...draft, status: 'CHANGES_REQUESTED' as const };
+  renderPage({
+    'GET /api/v1/applications/7': () => Response.json(returned),
+    'GET /api/v1/applications/7/history': () =>
+      Response.json([
+        {
+          at: '2027-01-02T00:00:00Z',
+          actorType: 'PERSON',
+          actorName: 'Police Reviewer',
+          action: 'CHANGES_REQUESTED',
+          fromStatus: 'IN_REVIEW',
+          toStatus: 'CHANGES_REQUESTED',
+          comment: 'Widen the fire lane.',
+        },
+      ]),
+  });
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Widen the fire lane.');
+  expect(screen.getByRole('button', { name: 'Resubmit application' })).toBeInTheDocument();
 });

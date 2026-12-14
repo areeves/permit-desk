@@ -15,6 +15,8 @@ import QueuePage from './features/coordinator/QueuePage';
 import RoutingPage from './features/coordinator/RoutingPage';
 import SignedIn from './features/identity/SignedIn';
 import SignInForm from './features/identity/SignInForm';
+import ReviewPage from './features/reviewer/ReviewPage';
+import ReviewQueuePage from './features/reviewer/ReviewQueuePage';
 
 export default function App() {
   const config = useQuery({ queryKey: ['config'], queryFn: fetchConfig, staleTime: Infinity });
@@ -64,7 +66,14 @@ export default function App() {
             <Route path="*" element={<Alert severity="info">There is no such page.</Alert>} />
           </Routes>
         )}
-        {me.data && me.data.role !== 'APPLICANT' && me.data.role !== 'COORDINATOR' && (
+        {me.data?.role === 'REVIEWER' && (
+          <Routes>
+            <Route path="/" element={<ReviewQueuePage />} />
+            <Route path="/applications/:id" element={<ReviewPage />} />
+            <Route path="*" element={<Alert severity="info">There is no such page.</Alert>} />
+          </Routes>
+        )}
+        {me.data?.role === 'ADMIN' && (
           <Typography>There are no screens for your role yet.</Typography>
         )}
       </Container>

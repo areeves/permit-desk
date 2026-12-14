@@ -1,7 +1,7 @@
 package io.github.areeves.permitdesk.application;
 
 /** One kind of document: whether this application needs it, and what has been uploaded. */
-record RequirementView(
+public record RequirementView(
         AttachmentKind kind,
         String label,
         boolean required,

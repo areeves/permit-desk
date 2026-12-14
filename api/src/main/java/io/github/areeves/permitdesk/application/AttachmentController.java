@@ -1,12 +1,9 @@
 package io.github.areeves.permitdesk.application;
 
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.List;
 import org.springframework.core.io.Resource;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -50,19 +47,7 @@ class AttachmentController {
     @GetMapping("/{attachmentId}/content")
     ResponseEntity<Resource> download(
             Principal principal, @PathVariable long id, @PathVariable long attachmentId) {
-        AttachmentService.Download download =
-                service.download(principal.getName(), id, attachmentId);
-        AttachmentView attachment = download.attachment();
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(attachment.contentType()))
-                .contentLength(attachment.sizeBytes())
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        ContentDisposition.attachment()
-                                .filename(attachment.filename(), StandardCharsets.UTF_8)
-                                .build()
-                                .toString())
-                .body(download.file());
+        return service.download(principal.getName(), id, attachmentId).toResponse();
     }
 
     @DeleteMapping("/{attachmentId}")

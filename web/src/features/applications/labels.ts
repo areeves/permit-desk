@@ -1,4 +1,5 @@
 import type { EventType, FlagName, Status } from '../../api/applications';
+import type { DepartmentReview } from '../../api/coordinator';
 
 export const statusLabels: Record<Status, string> = {
   DRAFT: 'Draft',
@@ -9,6 +10,13 @@ export const statusLabels: Record<Status, string> = {
   REJECTED: 'Rejected',
   ISSUED: 'Permit issued',
   WITHDRAWN: 'Withdrawn',
+};
+
+export const reviewStatusLabels: Record<DepartmentReview['status'], string> = {
+  PENDING: 'Waiting for a decision',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  CHANGES_REQUESTED: 'Changes requested',
 };
 
 export const eventTypeLabels: Record<EventType, string> = {

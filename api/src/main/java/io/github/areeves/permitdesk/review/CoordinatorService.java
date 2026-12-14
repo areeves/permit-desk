@@ -100,11 +100,7 @@ class CoordinatorService {
                         .toList();
         List<ReviewView> current =
                 reviews.findByApplicationIdOrderByIdAsc(application.id()).stream()
-                        .map(review ->
-                                new ReviewView(
-                                        review.getDepartment().getCode(),
-                                        review.getDepartment().getName(),
-                                        review.getStatus()))
+                        .map(ReviewView::from)
                         .toList();
         return new RoutingDetail(application, suggestions, all, current);
     }

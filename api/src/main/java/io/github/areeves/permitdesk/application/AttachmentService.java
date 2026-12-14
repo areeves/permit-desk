@@ -6,6 +6,7 @@ import io.github.areeves.permitdesk.storage.FileStorage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
@@ -14,8 +15,12 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -23,9 +28,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Documents on an applicant's own applications. */
+/**
+ * Documents on applications. Applicants manage their own; staff may only read them, and the caller
+ * decides which staff may.
+ */
 @Service
-class AttachmentService {
+public class AttachmentService {
 
     static final long MAX_BYTES = 10L * 1024 * 1024;
 
@@ -50,7 +58,17 @@ class AttachmentService {
 
     @Transactional(readOnly = true)
     List<RequirementView> requirements(String email, long id) {
-        Application application = applications.owned(email, id);
+        return requirementsOf(applications.owned(email, id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<RequirementView> requirementsForStaff(long id) {
+        applications.findForStaff(id);
+        return requirementsOf(applications.existing(id));
+    }
+
+    private List<RequirementView> requirementsOf(Application application) {
+        long id = application.getId();
         Map<AttachmentKind, String> required = AttachmentRequirements.required(application);
         Map<AttachmentKind, Attachment> uploaded =
                 attachments.findByApplicationId(id).stream()
@@ -108,6 +126,16 @@ class AttachmentService {
     @Transactional(readOnly = true)
     Download download(String email, long id, long attachmentId) {
         applications.owned(email, id);
+        return contentsOf(id, attachmentId);
+    }
+
+    @Transactional(readOnly = true)
+    public Download downloadForStaff(long id, long attachmentId) {
+        applications.findForStaff(id);
+        return contentsOf(id, attachmentId);
+    }
+
+    private Download contentsOf(long id, long attachmentId) {
         Attachment attachment = find(id, attachmentId);
         Resource file = storage.open(attachment.getStorageKey());
         if (!file.exists()) {
@@ -116,7 +144,23 @@ class AttachmentService {
         return new Download(AttachmentView.from(attachment), file);
     }
 
-    record Download(AttachmentView attachment, Resource file) {}
+    /** A stored file and what to call it. */
+    public record Download(AttachmentView attachment, Resource file) {
+
+        /** Always sent as a download, never shown inline. */
+        public ResponseEntity<Resource> toResponse() {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(attachment.contentType()))
+                    .contentLength(attachment.sizeBytes())
+                    .header(
+                            HttpHeaders.CONTENT_DISPOSITION,
+                            ContentDisposition.attachment()
+                                    .filename(attachment.filename(), StandardCharsets.UTF_8)
+                                    .build()
+                                    .toString())
+                    .body(file);
+        }
+    }
 
     private Attachment find(long applicationId, long attachmentId) {
         return attachments

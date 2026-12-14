@@ -20,6 +20,7 @@ export interface Suggestion extends Department {
 
 export interface DepartmentReview extends Department {
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED';
+  comment: string | null;
 }
 
 export interface RoutingDetail {

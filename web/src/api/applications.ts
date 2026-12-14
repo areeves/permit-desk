@@ -40,6 +40,8 @@ export interface Fields extends Record<FlagName, boolean> {
 export interface Application extends Fields {
   id: number;
   version: number;
+  /** Goes up each time the applicant resubmits. */
+  revision: number;
   status: Status;
   editable: boolean;
   withdrawable: boolean;
@@ -67,9 +69,18 @@ export interface HistoryEntry {
   at: string;
   actorType: 'PERSON' | 'SYSTEM' | 'AI';
   actorName: string | null;
-  action: 'CREATED' | 'SUBMITTED' | 'ROUTED' | 'WITHDRAWN';
+  action:
+    | 'CREATED'
+    | 'SUBMITTED'
+    | 'ROUTED'
+    | 'WITHDRAWN'
+    | 'REVIEW_APPROVED'
+    | 'REVIEW_REJECTED'
+    | 'CHANGES_REQUESTED'
+    | 'RESUBMITTED';
   fromStatus: Status | null;
   toStatus: Status;
+  comment: string | null;
 }
 
 const base = '/api/v1/applications';

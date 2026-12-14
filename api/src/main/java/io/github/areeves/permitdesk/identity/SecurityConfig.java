@@ -51,6 +51,8 @@ class SecurityConfig {
                         .hasRole("APPLICANT")
                         .requestMatchers("/api/v1/coordinator/**")
                         .hasRole("COORDINATOR")
+                        .requestMatchers("/api/v1/reviewer/**")
+                        .hasRole("REVIEWER")
                         .anyRequest()
                         .authenticated());
     }

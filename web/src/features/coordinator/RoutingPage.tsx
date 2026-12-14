@@ -13,9 +13,9 @@ import Typography from '@mui/material/Typography';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router';
-import { flagNames } from '../../api/applications';
 import { confirmRouting, getRoutingDetail, type RoutingDetail } from '../../api/coordinator';
-import { flagLabels, formatDateTime } from '../applications/labels';
+import EventFacts from '../../components/EventFacts';
+import { reviewStatusLabels } from '../applications/labels';
 
 export default function RoutingPage() {
   const { id = '' } = useParams();
@@ -58,29 +58,7 @@ function Routing({ detail }: { detail: RoutingDetail }) {
       <Typography component="h2" variant="h5">
         {application.eventName ?? 'Untitled application'}
       </Typography>
-      <section aria-labelledby="facts-heading">
-        <Typography id="facts-heading" component="h3" variant="h6">
-          The event
-        </Typography>
-        <List dense>
-          <Fact label="Venue" value={application.venueName ?? 'Not set'} />
-          <Fact label="Starts" value={formatDateTime(application.eventStart)} />
-          <Fact label="Ends" value={formatDateTime(application.eventEnd)} />
-          <Fact
-            label="Expected attendance"
-            value={String(application.expectedAttendance ?? 'Not set')}
-          />
-          <Fact
-            label="Features"
-            value={
-              flagNames
-                .filter((flag) => application[flag])
-                .map((flag) => flagLabels[flag])
-                .join(', ') || 'None'
-            }
-          />
-        </List>
-      </section>
+      <EventFacts application={application} />
       {waiting ? (
         <section aria-labelledby="routing-heading">
           <Typography id="routing-heading" component="h3" variant="h6">
@@ -132,20 +110,17 @@ function Routing({ detail }: { detail: RoutingDetail }) {
           <List dense>
             {detail.reviews.map((review) => (
               <ListItem key={review.code} disableGutters>
-                <ListItemText primary={review.name} secondary={review.status.toLowerCase()} />
+                <ListItemText
+                  primary={review.name}
+                  secondary={[reviewStatusLabels[review.status], review.comment]
+                    .filter(Boolean)
+                    .join(': ')}
+                />
               </ListItem>
             ))}
           </List>
         </section>
       )}
     </Stack>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <ListItem disableGutters>
-      <ListItemText primary={label} secondary={value} />
-    </ListItem>
   );
 }
