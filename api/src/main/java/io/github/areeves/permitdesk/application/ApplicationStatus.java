@@ -1,6 +1,6 @@
 package io.github.areeves.permitdesk.application;
 
-enum ApplicationStatus {
+public enum ApplicationStatus {
     DRAFT,
     SUBMITTED,
     IN_REVIEW,

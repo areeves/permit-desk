@@ -1,0 +1,151 @@
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import CircularProgress from '@mui/material/CircularProgress';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormGroup from '@mui/material/FormGroup';
+import Link from '@mui/material/Link';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link as RouterLink, useParams } from 'react-router';
+import { flagNames } from '../../api/applications';
+import { confirmRouting, getRoutingDetail, type RoutingDetail } from '../../api/coordinator';
+import { flagLabels, formatDateTime } from '../applications/labels';
+
+export default function RoutingPage() {
+  const { id = '' } = useParams();
+  const detail = useQuery({
+    queryKey: ['coordinator', 'detail', id],
+    queryFn: () => getRoutingDetail(id),
+  });
+
+  return (
+    <Stack spacing={2}>
+      <Link component={RouterLink} to="/">
+        Back to the queue
+      </Link>
+      {detail.isPending && <CircularProgress aria-label="Loading application" />}
+      {detail.isError && <Alert severity="error">Could not load this application.</Alert>}
+      {detail.data && <Routing detail={detail.data} />}
+    </Stack>
+  );
+}
+
+function Routing({ detail }: { detail: RoutingDetail }) {
+  const { application } = detail;
+  const queryClient = useQueryClient();
+  const [chosen, setChosen] = useState<string[]>(detail.suggestions.map((s) => s.code));
+  const send = useMutation({
+    mutationFn: () => confirmRouting(application.id, chosen),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(['coordinator', 'detail', String(application.id)], updated);
+      await queryClient.invalidateQueries({ queryKey: ['coordinator', 'queue'] });
+    },
+  });
+  const waiting = application.status === 'SUBMITTED';
+  const toggle = (code: string) =>
+    setChosen((current) =>
+      current.includes(code) ? current.filter((c) => c !== code) : [...current, code],
+    );
+
+  return (
+    <Stack spacing={3}>
+      <Typography component="h2" variant="h5">
+        {application.eventName ?? 'Untitled application'}
+      </Typography>
+      <section aria-labelledby="facts-heading">
+        <Typography id="facts-heading" component="h3" variant="h6">
+          The event
+        </Typography>
+        <List dense>
+          <Fact label="Venue" value={application.venueName ?? 'Not set'} />
+          <Fact label="Starts" value={formatDateTime(application.eventStart)} />
+          <Fact label="Ends" value={formatDateTime(application.eventEnd)} />
+          <Fact
+            label="Expected attendance"
+            value={String(application.expectedAttendance ?? 'Not set')}
+          />
+          <Fact
+            label="Features"
+            value={
+              flagNames
+                .filter((flag) => application[flag])
+                .map((flag) => flagLabels[flag])
+                .join(', ') || 'None'
+            }
+          />
+        </List>
+      </section>
+      {waiting ? (
+        <section aria-labelledby="routing-heading">
+          <Typography id="routing-heading" component="h3" variant="h6">
+            Departments to review it
+          </Typography>
+          {detail.suggestions.length === 0 && (
+            <Alert severity="info">
+              No routing rule applies to this application. Choose the departments yourself.
+            </Alert>
+          )}
+          <FormGroup>
+            {detail.departments.map((department) => {
+              const suggestion = detail.suggestions.find((s) => s.code === department.code);
+              return (
+                <FormControlLabel
+                  key={department.code}
+                  control={
+                    <Checkbox
+                      checked={chosen.includes(department.code)}
+                      onChange={() => toggle(department.code)}
+                    />
+                  }
+                  label={
+                    suggestion
+                      ? `${department.name} (suggested: ${suggestion.reasons.join('; ')})`
+                      : department.name
+                  }
+                />
+              );
+            })}
+          </FormGroup>
+          {send.isError && (
+            <Alert severity="error">Could not send this application to review.</Alert>
+          )}
+          <Button
+            variant="contained"
+            sx={{ mt: 2 }}
+            disabled={chosen.length === 0 || send.isPending}
+            onClick={() => send.mutate()}
+          >
+            Send to review
+          </Button>
+        </section>
+      ) : (
+        <section aria-labelledby="reviews-heading">
+          <Typography id="reviews-heading" component="h3" variant="h6">
+            Department reviews
+          </Typography>
+          <List dense>
+            {detail.reviews.map((review) => (
+              <ListItem key={review.code} disableGutters>
+                <ListItemText primary={review.name} secondary={review.status.toLowerCase()} />
+              </ListItem>
+            ))}
+          </List>
+        </section>
+      )}
+    </Stack>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <ListItem disableGutters>
+      <ListItemText primary={label} secondary={value} />
+    </ListItem>
+  );
+}

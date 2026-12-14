@@ -1,6 +1,9 @@
 # Open questions
 
-None right now.
+| Question | Proposed default |
+| --- | --- |
+| What happens when no routing rule applies? | The coordinator must still choose at least one department. |
+| Should staff roles see the history of an application? | Yes, with REV-6; the history endpoint is applicant-only for now. |
 
 ## Decided
 

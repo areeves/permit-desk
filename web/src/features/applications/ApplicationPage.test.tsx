@@ -16,6 +16,7 @@ const draft: Application = {
   eventType: 'STREET_FAIR',
   venueId: 1,
   venueName: 'Civic Plaza',
+  venuePark: false,
   organizerName: null,
   organizerEmail: null,
   organizerPhone: null,

@@ -8,5 +8,7 @@ interface ApplicationRepository extends JpaRepository<Application, Long> {
 
     List<Application> findByOwnerIdOrderByUpdatedAtDesc(Long ownerId);
 
+    List<Application> findByStatusOrderByEventStartAscIdAsc(ApplicationStatus status);
+
     Optional<Application> findByIdAndOwnerId(Long id, Long ownerId);
 }

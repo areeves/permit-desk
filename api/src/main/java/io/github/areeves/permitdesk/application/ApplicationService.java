@@ -18,7 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Applicants' own applications. Someone else's application looks like it does not exist. */
 @Service
-class ApplicationService {
+public class ApplicationService {
 
     private final ApplicationRepository applications;
     private final HistoryEntryRepository history;
@@ -59,6 +59,31 @@ class ApplicationService {
         applications.saveAndFlush(application);
         record(application, user, HistoryAction.CREATED, null);
         return ApplicationView.from(application);
+    }
+
+    /** Submitted applications that no one has routed yet, soonest event first. */
+    @Transactional(readOnly = true)
+    public List<ApplicationView> awaitingRouting() {
+        return applications
+                .findByStatusOrderByEventStartAscIdAsc(ApplicationStatus.SUBMITTED)
+                .stream()
+                .map(ApplicationView::from)
+                .toList();
+    }
+
+    /** Any application that has left draft. Drafts belong to their applicant alone. */
+    @Transactional(readOnly = true)
+    public ApplicationView findForStaff(long id) {
+        return ApplicationView.from(visibleToStaff(id));
+    }
+
+    /** Sends a submitted application to review on behalf of staff. */
+    @Transactional
+    public ApplicationView startReview(String actorEmail, long id) {
+        User actor = users.requireByEmail(actorEmail);
+        Application application = visibleToStaff(id);
+        requireMove(application, ApplicationStatus.IN_REVIEW);
+        return move(application, actor, ApplicationStatus.IN_REVIEW, HistoryAction.ROUTED);
     }
 
     @Transactional(readOnly = true)
@@ -152,6 +177,14 @@ class ApplicationService {
         return venues.find(form.venueId())
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown venue."));
+    }
+
+    private Application visibleToStaff(long id) {
+        return applications
+                .findById(id)
+                .filter(application -> application.getStatus() != ApplicationStatus.DRAFT)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
     }
 
     Application owned(String email, long id) {

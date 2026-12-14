@@ -100,8 +100,17 @@ test('explains a wrong password', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('do not match');
 });
 
+test('coordinators see the queue of applications waiting for routing', async () => {
+  renderApp({
+    ...signedInAs('COORDINATOR'),
+    'GET /api/v1/coordinator/applications': () => Response.json([]),
+  });
+
+  expect(await screen.findByText(/Nothing is waiting/)).toBeInTheDocument();
+});
+
 test('other roles are told there is nothing for them yet', async () => {
-  renderApp(signedInAs('COORDINATOR'));
+  renderApp(signedInAs('REVIEWER'));
 
   expect(await screen.findByText(/no screens for your role/)).toBeInTheDocument();
 });
