@@ -3,8 +3,8 @@
 | Question | Proposed default |
 | --- | --- |
 | What happens when no routing rule applies? | The coordinator must still choose at least one department. |
-| When a department requests changes and the applicant resubmits, do the other departments review again? | Undecided. Decide in the REV-4 pull request. |
-| Should staff roles see the history of an application? | Yes, with REV-6; the history endpoint is applicant-only for now. |
+| Should changing documents on resubmission reset approvals? | No. Only the venue, times and routing answers do. |
+| Should coordinators see the history of an application? | Yes, with REV-6. Applicants and reviewers can already. |
 
 ## Decided
 
@@ -16,3 +16,4 @@
 | UI components | MUI |
 | License | MIT |
 | Host a live demo? | No |
+| Do other departments review again after a resubmission? | Follow the [workflow](../architecture/workflow.md#resubmission). |

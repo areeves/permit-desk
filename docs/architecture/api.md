@@ -23,7 +23,10 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 | `GET /coordinator/applications` | applications waiting to be routed, soonest event first (coordinator only) |
 | `GET /coordinator/applications/{id}` | the application, suggested departments with reasons, all departments, and any reviews |
 | `PUT /coordinator/applications/{id}/routing` | confirm departments (`{"departments": ["POLICE"]}`); starts the review. 400 for none or an unknown code, 409 unless submitted |
-| `POST /reviews/{id}/decision` | approve, reject or request changes |
+| `GET /reviewer/applications` | applications waiting for the reviewer's department, soonest event first (reviewer only) |
+| `GET /reviewer/applications/{id}` | the application, the department's review, documents and history |
+| `GET /reviewer/applications/{id}/attachments/{attachmentId}/content` | download |
+| `POST /reviewer/applications/{id}/decision` | `{"decision": "APPROVE", "comment": "...", "revision": 1}`, or `REJECT` or `REQUEST_CHANGES`. 400 without a required comment, 409 if not in review, already decided or an old revision |
 | `POST /applications/{id}/permit` | issue |
 | `GET /applications/{id}/history` | audit trail |
 | `POST /ai/drafts` | turn a description into suggested values |

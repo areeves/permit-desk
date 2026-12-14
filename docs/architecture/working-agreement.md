@@ -10,7 +10,7 @@
 
 ## Backend conventions
 
-- Role access is by URL prefix, set in `SecurityConfig`: `/api/v1/applications/**` for applicants, `/api/v1/coordinator/**` for coordinators, and (planned) `/api/v1/reviewer/**` for reviewers.
+- Role access is by URL prefix, set in `SecurityConfig`: `/api/v1/applications/**` for applicants, `/api/v1/coordinator/**` for coordinators and `/api/v1/reviewer/**` for reviewers.
 - Other packages call a module's service, never its repository.
 - Request flags are `Boolean`, not `boolean`: Jackson 3 answers 400 for a missing primitive.
 - Code is formatted by Spotless (google-java-format, AOSP style); CI fails on any difference.
@@ -29,12 +29,11 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: reviewer decisions (REV-4, APP-7)
+## Next slice: venue clashes (REV-3), then permit issuance (REV-5)
 
 Starting point, to be confirmed in the pull request:
 
-- Reviewer endpoints under `/api/v1/reviewer/**`, `REVIEWER` role only; a reviewer sees only reviews for their own department.
-- Approve needs no comment; reject and request changes require one.
-- Request changes moves the application to `CHANGES_REQUESTED` and lets the applicant edit and resubmit.
-- The V5 migration allows only `CREATED`, `SUBMITTED`, `ROUTED` and `WITHDRAWN` as history actions, so decisions need a V6.
-- Staff cannot read application history yet; a reviewer screen likely needs it (REV-6).
+- A clash is the same venue with overlapping setup-to-teardown times (see the [domain model](domain-model.md)). The `venue` package is where detection belongs.
+- The coordinator queue should also show blocked items (REV-1).
+- A permit can be issued only for an `APPROVED` application; the workflow already allows `APPROVED` to `ISSUED`.
+- The history action list is constrained in the database, so a new action needs a migration.
