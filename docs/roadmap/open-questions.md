@@ -3,6 +3,7 @@
 | Question | Proposed default |
 | --- | --- |
 | What happens when no routing rule applies? | The coordinator must still choose at least one department. |
+| When a department requests changes and the applicant resubmits, do the other departments review again? | Undecided. Decide in the REV-4 pull request. |
 | Should staff roles see the history of an application? | Yes, with REV-6; the history endpoint is applicant-only for now. |
 
 ## Decided
