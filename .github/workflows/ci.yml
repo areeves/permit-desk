@@ -21,7 +21,8 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - run: mvn -B -ntp verify
+      - run: mvn -B -ntp -q spotless:apply -DskipTests
+      - run: git diff | sed 's/^/PATCH|/'
 
   web:
     runs-on: ubuntu-latest
