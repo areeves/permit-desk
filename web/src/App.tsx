@@ -11,6 +11,8 @@ import { fetchCurrentUser } from './api/auth';
 import { fetchConfig } from './api/config';
 import ApplicationList from './features/applications/ApplicationList';
 import ApplicationPage from './features/applications/ApplicationPage';
+import QueuePage from './features/coordinator/QueuePage';
+import RoutingPage from './features/coordinator/RoutingPage';
 import SignedIn from './features/identity/SignedIn';
 import SignInForm from './features/identity/SignInForm';
 
@@ -55,7 +57,14 @@ export default function App() {
             <Route path="*" element={<Alert severity="info">There is no such page.</Alert>} />
           </Routes>
         )}
-        {me.data && me.data.role !== 'APPLICANT' && (
+        {me.data?.role === 'COORDINATOR' && (
+          <Routes>
+            <Route path="/" element={<QueuePage />} />
+            <Route path="/applications/:id" element={<RoutingPage />} />
+            <Route path="*" element={<Alert severity="info">There is no such page.</Alert>} />
+          </Routes>
+        )}
+        {me.data && me.data.role !== 'APPLICANT' && me.data.role !== 'COORDINATOR' && (
           <Typography>There are no screens for your role yet.</Typography>
         )}
       </Container>

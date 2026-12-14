@@ -6,7 +6,12 @@ import { useQuery } from '@tanstack/react-query';
 import { listHistory } from '../../api/applications';
 import { formatDateTime, statusLabels } from './labels';
 
-const verbs = { CREATED: 'Started', SUBMITTED: 'Submitted', WITHDRAWN: 'Withdrawn' } as const;
+const verbs = {
+  CREATED: 'Started',
+  SUBMITTED: 'Submitted',
+  ROUTED: 'Sent to review',
+  WITHDRAWN: 'Withdrawn',
+} as const;
 
 export default function HistoryList({ id, version }: { id: number; version: number }) {
   const history = useQuery({ queryKey: ['history', id, version], queryFn: () => listHistory(id) });

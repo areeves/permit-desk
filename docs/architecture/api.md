@@ -20,7 +20,9 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 | `DELETE /applications/{id}/attachments/{attachmentId}` | remove |
 | `GET /venues` | the fixed list of venues |
 | `POST /applications/{id}/attachments` | upload |
-| `PUT /applications/{id}/routing` | coordinator confirms departments |
+| `GET /coordinator/applications` | applications waiting to be routed, soonest event first (coordinator only) |
+| `GET /coordinator/applications/{id}` | the application, suggested departments with reasons, all departments, and any reviews |
+| `PUT /coordinator/applications/{id}/routing` | confirm departments (`{"departments": ["POLICE"]}`); starts the review. 400 for none or an unknown code, 409 unless submitted |
 | `POST /reviews/{id}/decision` | approve, reject or request changes |
 | `POST /applications/{id}/permit` | issue |
 | `GET /applications/{id}/history` | audit trail |

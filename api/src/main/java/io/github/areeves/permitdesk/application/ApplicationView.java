@@ -2,8 +2,8 @@ package io.github.areeves.permitdesk.application;
 
 import java.time.Instant;
 
-/** One application as the web app sees it. */
-record ApplicationView(
+/** One application as the web app, and the review package, see it. */
+public record ApplicationView(
         long id,
         long version,
         ApplicationStatus status,
@@ -13,6 +13,7 @@ record ApplicationView(
         EventType eventType,
         Long venueId,
         String venueName,
+        boolean venuePark,
         String organizerName,
         String organizerEmail,
         String organizerPhone,
@@ -42,6 +43,7 @@ record ApplicationView(
                 application.getEventType(),
                 venue == null ? null : venue.getId(),
                 venue == null ? null : venue.getName(),
+                venue != null && venue.isPark(),
                 application.getOrganizerName(),
                 application.getOrganizerEmail(),
                 application.getOrganizerPhone(),

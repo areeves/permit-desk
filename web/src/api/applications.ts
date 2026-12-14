@@ -44,6 +44,7 @@ export interface Application extends Fields {
   editable: boolean;
   withdrawable: boolean;
   venueName: string | null;
+  venuePark: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -66,7 +67,7 @@ export interface HistoryEntry {
   at: string;
   actorType: 'PERSON' | 'SYSTEM' | 'AI';
   actorName: string | null;
-  action: 'CREATED' | 'SUBMITTED' | 'WITHDRAWN';
+  action: 'CREATED' | 'SUBMITTED' | 'ROUTED' | 'WITHDRAWN';
   fromStatus: Status | null;
   toStatus: Status;
 }

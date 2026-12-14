@@ -24,7 +24,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 ## M3: Review and issue
 
 - [ ] State machine and history, with actor type (REV-6)
-- [ ] Routing rules and coordinator queue (REV-1, 2)
+- [x] Routing rules and coordinator queue (REV-1, 2)
 - [ ] Department decisions and change requests (REV-4, APP-7)
 - [ ] Venue clashes (REV-3)
 - [ ] Permit issuance (REV-5)

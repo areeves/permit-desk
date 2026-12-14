@@ -1,6 +1,6 @@
 package io.github.areeves.permitdesk.application;
 
-enum EventType {
+public enum EventType {
     STREET_FAIR,
     RACE,
     FILM_SHOOT,
