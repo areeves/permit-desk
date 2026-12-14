@@ -33,19 +33,29 @@ class RoutingRulesTest {
 
     @Test
     void tentsOrOpenFlameNeedFire() {
-        assertThat(RoutingRules.suggest(new RoutingFacts(false, 1, true, false, false, false, false)))
+        assertThat(
+                        RoutingRules.suggest(
+                                new RoutingFacts(false, 1, true, false, false, false, false)))
                 .containsEntry("FIRE", List.of("Uses tents or canopies"));
-        assertThat(RoutingRules.suggest(new RoutingFacts(false, 1, false, true, false, false, false)))
+        assertThat(
+                        RoutingRules.suggest(
+                                new RoutingFacts(false, 1, false, true, false, false, false)))
                 .containsEntry("FIRE", List.of("Uses open flame"));
     }
 
     @Test
     void alcoholNeedsPoliceFoodNeedsHealthAParkNeedsParks() {
-        assertThat(RoutingRules.suggest(new RoutingFacts(false, 1, false, false, true, false, false)))
+        assertThat(
+                        RoutingRules.suggest(
+                                new RoutingFacts(false, 1, false, false, true, false, false)))
                 .containsOnlyKeys("POLICE");
-        assertThat(RoutingRules.suggest(new RoutingFacts(false, 1, false, false, false, true, false)))
+        assertThat(
+                        RoutingRules.suggest(
+                                new RoutingFacts(false, 1, false, false, false, true, false)))
                 .containsOnlyKeys("HEALTH");
-        assertThat(RoutingRules.suggest(new RoutingFacts(false, 1, false, false, false, false, true)))
+        assertThat(
+                        RoutingRules.suggest(
+                                new RoutingFacts(false, 1, false, false, false, false, true)))
                 .containsOnlyKeys("PARKS");
     }
 

@@ -5,7 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Which departments should look at an application, and why. See docs/features/review-workflow.md. */
+/**
+ * Which departments should look at an application, and why. See docs/features/review-workflow.md.
+ */
 final class RoutingRules {
 
     static final int LARGE_EVENT_ATTENDANCE = 500;
@@ -21,10 +23,7 @@ final class RoutingRules {
         }
         if (facts.expectedAttendance() != null
                 && facts.expectedAttendance() >= LARGE_EVENT_ATTENDANCE) {
-            add(
-                    suggestions,
-                    "POLICE",
-                    "Expects " + LARGE_EVENT_ATTENDANCE + " people or more");
+            add(suggestions, "POLICE", "Expects " + LARGE_EVENT_ATTENDANCE + " people or more");
         }
         if (facts.tents()) {
             add(suggestions, "FIRE", "Uses tents or canopies");

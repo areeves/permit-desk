@@ -71,17 +71,13 @@ class CoordinatorService {
     private List<Department> resolve(List<String> codes) {
         return new LinkedHashSet<>(codes)
                 .stream()
-                        .map(
-                                code ->
-                                        departments
-                                                .findByCode(code)
-                                                .orElseThrow(
-                                                        () ->
-                                                                new ResponseStatusException(
-                                                                        HttpStatus.BAD_REQUEST,
-                                                                        "Unknown department "
-                                                                                + code
-                                                                                + ".")))
+                        .map(code ->
+                                departments
+                                        .findByCode(code)
+                                        .orElseThrow(() ->
+                                                new ResponseStatusException(
+                                                        HttpStatus.BAD_REQUEST,
+                                                        "Unknown department " + code + ".")))
                         .toList();
     }
 
@@ -91,25 +87,24 @@ class CoordinatorService {
                         .collect(Collectors.toMap(Department::getCode, Function.identity()));
         List<SuggestionView> suggestions =
                 RoutingRules.suggest(RoutingFacts.of(application)).entrySet().stream()
-                        .map(
-                                entry ->
-                                        new SuggestionView(
-                                                entry.getKey(),
-                                                byCode.get(entry.getKey()).getName(),
-                                                entry.getValue()))
+                        .map(entry ->
+                                new SuggestionView(
+                                        entry.getKey(),
+                                        byCode.get(entry.getKey()).getName(),
+                                        entry.getValue()))
                         .toList();
         List<DepartmentView> all =
                 departments.all().stream()
-                        .map(department -> new DepartmentView(department.getCode(), department.getName()))
+                        .map(department ->
+                                new DepartmentView(department.getCode(), department.getName()))
                         .toList();
         List<ReviewView> current =
                 reviews.findByApplicationIdOrderByIdAsc(application.id()).stream()
-                        .map(
-                                review ->
-                                        new ReviewView(
-                                                review.getDepartment().getCode(),
-                                                review.getDepartment().getName(),
-                                                review.getStatus()))
+                        .map(review ->
+                                new ReviewView(
+                                        review.getDepartment().getCode(),
+                                        review.getDepartment().getName(),
+                                        review.getStatus()))
                         .toList();
         return new RoutingDetail(application, suggestions, all, current);
     }

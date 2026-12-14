@@ -81,7 +81,8 @@ class CoordinatorApiTest {
     @Test
     void draftsAndWithdrawnApplicationsAreNotInTheQueue() throws Exception {
         long draft = createDraft(mvc, applicant, "Just a draft " + now());
-        long withdrawn = submitComplete(mvc, applicant, venueId, "Pulled " + now(), "", "2027-06-01");
+        long withdrawn =
+                submitComplete(mvc, applicant, venueId, "Pulled " + now(), "", "2027-06-01");
         mvc.perform(
                         post("/api/v1/applications/" + withdrawn + "/withdraw")
                                 .session(applicant)

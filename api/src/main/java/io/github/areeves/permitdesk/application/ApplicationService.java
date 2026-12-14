@@ -64,7 +64,9 @@ public class ApplicationService {
     /** Submitted applications that no one has routed yet, soonest event first. */
     @Transactional(readOnly = true)
     public List<ApplicationView> awaitingRouting() {
-        return applications.findByStatusOrderByEventStartAscIdAsc(ApplicationStatus.SUBMITTED).stream()
+        return applications
+                .findByStatusOrderByEventStartAscIdAsc(ApplicationStatus.SUBMITTED)
+                .stream()
                 .map(ApplicationView::from)
                 .toList();
     }
@@ -181,8 +183,8 @@ public class ApplicationService {
         return applications
                 .findById(id)
                 .filter(application -> application.getStatus() != ApplicationStatus.DRAFT)
-                .orElseThrow(
-                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
     }
 
     Application owned(String email, long id) {

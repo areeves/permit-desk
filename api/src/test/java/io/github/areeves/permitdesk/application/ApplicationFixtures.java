@@ -30,7 +30,8 @@ public final class ApplicationFixtures {
         return ((Number) JsonPath.read(venues, "$[0].id")).longValue();
     }
 
-    public static long venueIdNamed(MockMvc mvc, MockHttpSession session, String name) throws Exception {
+    public static long venueIdNamed(MockMvc mvc, MockHttpSession session, String name)
+            throws Exception {
         String venues =
                 mvc.perform(get("/api/v1/venues").session(session))
                         .andReturn()
@@ -41,8 +42,8 @@ public final class ApplicationFixtures {
     }
 
     /**
-     * Creates, completes (with every document) and submits an application. {@code day} replaces
-     * the default date, so tests can control the order of events.
+     * Creates, completes (with every document) and submits an application. {@code day} replaces the
+     * default date, so tests can control the order of events.
      */
     public static long submitComplete(
             MockMvc mvc,
