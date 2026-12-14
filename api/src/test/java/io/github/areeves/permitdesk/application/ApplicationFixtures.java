@@ -14,13 +14,13 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Shared steps for integration tests of applications. */
-final class ApplicationFixtures {
+public final class ApplicationFixtures {
 
-    static final byte[] PDF = "%PDF-1.4\nnot a real document\n".getBytes();
+    public static final byte[] PDF = "%PDF-1.4\nnot a real document\n".getBytes();
 
     private ApplicationFixtures() {}
 
-    static long firstVenueId(MockMvc mvc, MockHttpSession session) throws Exception {
+    public static long firstVenueId(MockMvc mvc, MockHttpSession session) throws Exception {
         String venues =
                 mvc.perform(get("/api/v1/venues").session(session))
                         .andExpect(status().isOk())
@@ -30,7 +30,7 @@ final class ApplicationFixtures {
         return ((Number) JsonPath.read(venues, "$[0].id")).longValue();
     }
 
-    static long venueIdNamed(MockMvc mvc, MockHttpSession session, String name) throws Exception {
+    public static long venueIdNamed(MockMvc mvc, MockHttpSession session, String name) throws Exception {
         String venues =
                 mvc.perform(get("/api/v1/venues").session(session))
                         .andReturn()
@@ -44,7 +44,7 @@ final class ApplicationFixtures {
      * Creates, completes (with every document) and submits an application. {@code day} replaces
      * the default date, so tests can control the order of events.
      */
-    static long submitComplete(
+    public static long submitComplete(
             MockMvc mvc,
             MockHttpSession session,
             long venueId,
@@ -70,7 +70,7 @@ final class ApplicationFixtures {
         return id;
     }
 
-    static long createDraft(MockMvc mvc, MockHttpSession session, String eventName)
+    public static long createDraft(MockMvc mvc, MockHttpSession session, String eventName)
             throws Exception {
         String body =
                 mvc.perform(
@@ -86,7 +86,7 @@ final class ApplicationFixtures {
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
-    static String completeForm(String eventName, long venueId, long version, String extra) {
+    public static String completeForm(String eventName, long venueId, long version, String extra) {
         return """
         {"eventName": "%s", "eventType": "STREET_FAIR", "venueId": %d,
          "organizerName": "Pat Organizer", "organizerEmail": "pat@example.com",
@@ -97,7 +97,7 @@ final class ApplicationFixtures {
                 .formatted(eventName, venueId, extra, version);
     }
 
-    static void uploadPdf(MockMvc mvc, MockHttpSession session, long id, String kind)
+    public static void uploadPdf(MockMvc mvc, MockHttpSession session, long id, String kind)
             throws Exception {
         mvc.perform(
                         multipart("/api/v1/applications/" + id + "/attachments")
