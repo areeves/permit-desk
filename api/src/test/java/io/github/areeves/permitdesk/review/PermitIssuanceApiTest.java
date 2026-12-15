@@ -74,8 +74,9 @@ class PermitIssuanceApiTest {
                 .andExpect(jsonPath("$.application.status").value("ISSUED"));
 
         mvc.perform(get("/api/v1/applications/" + id + "/history").session(applicant))
-                .andExpect(jsonPath("$[?(@.action=='PERMIT_ISSUED')].actorName")
-                        .value("Demo Coordinator"))
+                .andExpect(
+                        jsonPath("$[?(@.action=='PERMIT_ISSUED')].actorName")
+                                .value("Demo Coordinator"))
                 .andExpect(jsonPath("$[?(@.action=='PERMIT_ISSUED')].actorType").value("PERSON"))
                 .andExpect(jsonPath("$[?(@.action=='PERMIT_ISSUED')].fromStatus").value("APPROVED"))
                 .andExpect(jsonPath("$[?(@.action=='PERMIT_ISSUED')].toStatus").value("ISSUED"));
@@ -164,15 +165,17 @@ class PermitIssuanceApiTest {
 
         mvc.perform(get(BASE + "/" + id + "/history").session(coordinator))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].action").value(
-                        org.hamcrest.Matchers.contains(
-                                "CREATED",
-                                "SUBMITTED",
-                                "ROUTED",
-                                "REVIEW_APPROVED",
-                                "PERMIT_ISSUED")))
-                .andExpect(jsonPath("$[?(@.action=='ROUTED')].actorName")
-                        .value("Demo Coordinator"));
+                .andExpect(
+                        jsonPath("$[*].action")
+                                .value(
+                                        org.hamcrest.Matchers.contains(
+                                                "CREATED",
+                                                "SUBMITTED",
+                                                "ROUTED",
+                                                "REVIEW_APPROVED",
+                                                "PERMIT_ISSUED")))
+                .andExpect(
+                        jsonPath("$[?(@.action=='ROUTED')].actorName").value("Demo Coordinator"));
     }
 
     @Test
@@ -190,11 +193,13 @@ class PermitIssuanceApiTest {
     private long approved(String name, String day) throws Exception {
         long id = submitComplete(mvc, applicant, venueId, name, "", day);
         route(id).andExpect(status().isOk());
-        mvc.perform(post("/api/v1/reviewer/applications/" + id + "/decision")
-                        .session(police)
-                        .with(csrf())
-                        .contentType(APPLICATION_JSON)
-                        .content("{\"decision\": \"APPROVE\", \"comment\": null, \"revision\": 1}"))
+        mvc.perform(
+                        post("/api/v1/reviewer/applications/" + id + "/decision")
+                                .session(police)
+                                .with(csrf())
+                                .contentType(APPLICATION_JSON)
+                                .content(
+                                        "{\"decision\": \"APPROVE\", \"comment\": null, \"revision\": 1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.application.status").value("APPROVED"));
         return id;
