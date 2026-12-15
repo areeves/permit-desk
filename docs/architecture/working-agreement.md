@@ -17,6 +17,7 @@
 
 ## Frontend conventions
 
+- The accessibility target is [WCAG 2.2 AA](overview.md#quality-targets). Library components do not cover it alone: a refused form lists each problem, links it to its control and moves focus to the list.
 - MUI components with `sx` for one-off styling. Repeated styles may drift between views, so shared styled components or a theme should replace them once a pattern appears in three or more places.
 
 ## When Maven or Docker cannot run locally

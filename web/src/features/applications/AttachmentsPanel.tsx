@@ -16,6 +16,7 @@ import {
   type Requirement,
 } from '../../api/applications';
 import { ApiError } from '../../api/http';
+import { errorTargetId } from './errorTarget';
 import { formatDateTime, formatSize } from './labels';
 
 interface Props {
@@ -84,7 +85,9 @@ export default function AttachmentsPanel({ application, errors }: Props) {
       {requirements.isError && <Alert severity="error">Could not load the documents.</Alert>}
       <Stack component="ul" spacing={2} sx={{ listStyle: 'none', p: 0, m: 0 }}>
         {requirements.data?.map((item) => {
-          const problem = errors[`attachments.${item.kind}`];
+          const key = `attachments.${item.kind}`;
+          const problem = item.attachment ? undefined : errors[key];
+          const problemId = `${errorTargetId(key)}-error`;
           return (
             <Box component="li" key={item.kind}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
@@ -108,7 +111,7 @@ export default function AttachmentsPanel({ application, errors }: Props) {
                 </Typography>
               )}
               {problem && (
-                <Typography color="error" role="alert">
+                <Typography id={problemId} color="error">
                   {problem}
                 </Typography>
               )}
@@ -116,6 +119,9 @@ export default function AttachmentsPanel({ application, errors }: Props) {
                 <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
                   <Button
                     component="label"
+                    // The file input inside is the one control to focus and announce.
+                    role={undefined}
+                    tabIndex={-1}
                     variant="outlined"
                     size="small"
                     disabled={busy}
@@ -123,7 +129,10 @@ export default function AttachmentsPanel({ application, errors }: Props) {
                   >
                     {item.attachment ? 'Replace' : 'Upload'}
                     <input
+                      id={errorTargetId(key)}
                       type="file"
+                      aria-invalid={problem ? true : undefined}
+                      aria-describedby={problem ? problemId : undefined}
                       accept="application/pdf,image/png,image/jpeg"
                       aria-label={`${item.attachment ? 'Replace' : 'Upload'} ${item.label.toLowerCase()}`}
                       style={hiddenInput}
