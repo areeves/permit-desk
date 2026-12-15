@@ -116,9 +116,9 @@ test('shows a refused submit against the missing document', async () => {
     { errors: { 'attachments.INSURANCE_CERTIFICATE': 'Upload the certificate of insurance.' } },
   );
 
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Upload the certificate of insurance.',
-  );
+  const upload = await screen.findByLabelText('Upload certificate of insurance');
+  expect(upload).toHaveAttribute('aria-invalid', 'true');
+  expect(upload).toHaveAccessibleDescription('Upload the certificate of insurance.');
 });
 
 test('cannot change documents once the application is locked', async () => {

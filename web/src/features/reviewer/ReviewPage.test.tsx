@@ -101,6 +101,7 @@ test('will not request changes without a comment', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Request changes' }));
 
   expect(screen.getByLabelText('Comment')).toHaveAttribute('aria-invalid', 'true');
+  expect(screen.getByLabelText('Comment')).toHaveFocus();
   expect(posted(calls)).toHaveLength(0);
 });
 

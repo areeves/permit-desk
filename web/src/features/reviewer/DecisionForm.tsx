@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ApiError } from '../../api/http';
 import { decide, type Decision, type ReviewDetail } from '../../api/reviewer';
 
@@ -20,6 +20,7 @@ export default function DecisionForm({ detail }: { detail: ReviewDetail }) {
   const queryClient = useQueryClient();
   const [comment, setComment] = useState('');
   const [missing, setMissing] = useState(false);
+  const commentInput = useRef<HTMLTextAreaElement>(null);
   const [confirmingReject, setConfirmingReject] = useState(false);
   const send = useMutation({
     mutationFn: (decision: Decision) =>
@@ -36,6 +37,8 @@ export default function DecisionForm({ detail }: { detail: ReviewDetail }) {
     const needsComment = decision !== 'APPROVE' && comment.trim() === '';
     setMissing(needsComment);
     if (needsComment) {
+      // Focus reads out the field with its error.
+      commentInput.current?.focus();
       return;
     }
     if (decision === 'REJECT') {
@@ -59,6 +62,7 @@ export default function DecisionForm({ detail }: { detail: ReviewDetail }) {
       )}
       <TextField
         label="Comment"
+        inputRef={commentInput}
         multiline
         minRows={3}
         value={comment}
