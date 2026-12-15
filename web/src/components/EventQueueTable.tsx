@@ -33,6 +33,14 @@ export default function EventQueueTable({ label, items }: { label: string; items
                 <Link component={RouterLink} to={`/applications/${item.id}`}>
                   {item.eventName ?? 'Untitled application'}
                 </Link>
+                {item.clashes ? (
+                  <Chip
+                    label={`Clashes with ${item.clashes} other ${item.clashes === 1 ? 'application' : 'applications'}`}
+                    size="small"
+                    color="error"
+                    sx={{ ml: 1 }}
+                  />
+                ) : null}
               </TableCell>
               <TableCell>{item.venueName ?? 'Not set'}</TableCell>
               <TableCell>

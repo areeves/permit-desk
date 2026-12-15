@@ -4,9 +4,9 @@
 
 | ID | As | I can | Done when |
 | --- | --- | --- | --- |
-| REV-1 | Coordinator | see a queue sorted by event date | events starting within 14 days stand out (blocked items come with REV-3) |
+| REV-1 | Coordinator | see a queue sorted by event date | events starting within 14 days stand out, and ones that clash with another application say so |
 | REV-2 | Coordinator | confirm the departments an application is routed to | each suggestion shows the rule that caused it |
-| REV-3 | Coordinator | see venue and time clashes | overlapping applications are listed |
+| REV-3 | Coordinator | see venue and time clashes | overlapping applications are listed, and the queue marks them |
 | REV-4 | Reviewer | approve, reject or request changes | a comment is required for the last two |
 | REV-5 | Coordinator | issue the permit | possible only when every required review approves |
 | REV-6 | Anyone with access | read the history | it shows who did what and when |
@@ -25,6 +25,13 @@
 The thresholds are invented for the demo.
 
 Routing rules only suggest. The coordinator confirms the list, and may add or remove departments. If no rule applies, the coordinator must still choose at least one department. An application can be routed once; what happens after a department asks for changes is covered with REV-4.
+
+## Venue clashes
+
+- Two applications clash when they use the same venue and their setup-to-teardown times overlap. Windows that only touch, one ending as the next begins, do not clash.
+- An application is compared with every other one that still holds its venue and times: submitted, in review, changes requested, approved or issued. Drafts, rejected and withdrawn applications are ignored.
+- A clash is a warning. The coordinator sees it in the queue and on the application, and can still send it to review. Whether a clash should stop a permit is decided with permit issuance (REV-5).
+- Clashes are worked out when the coordinator looks, so they follow edits and resubmissions. Nothing is stored.
 
 ## Decisions
 

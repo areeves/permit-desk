@@ -1,6 +1,6 @@
 package io.github.areeves.permitdesk.review;
 
-import io.github.areeves.permitdesk.review.CoordinatorViews.QueueItem;
+import io.github.areeves.permitdesk.review.CoordinatorViews.CoordinatorQueueItem;
 import io.github.areeves.permitdesk.review.CoordinatorViews.RoutingDetail;
 import jakarta.validation.Valid;
 import java.security.Principal;
@@ -24,7 +24,7 @@ class CoordinatorController {
 
     /** Applications waiting to be routed, soonest event first. */
     @GetMapping
-    List<QueueItem> queue() {
+    List<CoordinatorQueueItem> queue() {
         return service.queue();
     }
 

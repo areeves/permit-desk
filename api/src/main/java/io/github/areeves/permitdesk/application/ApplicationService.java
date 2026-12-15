@@ -6,6 +6,7 @@ import io.github.areeves.permitdesk.identity.UserService;
 import io.github.areeves.permitdesk.venue.Venue;
 import io.github.areeves.permitdesk.venue.VenueService;
 import java.time.Clock;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +71,19 @@ public class ApplicationService {
     public List<ApplicationView> awaitingRouting() {
         return applications
                 .findByStatusOrderByEventStartAscIdAsc(ApplicationStatus.SUBMITTED)
+                .stream()
+                .map(ApplicationView::from)
+                .toList();
+    }
+
+    /** Applications that hold a venue and times, so others can be checked against them. */
+    @Transactional(readOnly = true)
+    public List<ApplicationView> holdingVenues() {
+        return applications
+                .findByStatusIn(
+                        Arrays.stream(ApplicationStatus.values())
+                                .filter(ApplicationStatus::holdsVenue)
+                                .toList())
                 .stream()
                 .map(ApplicationView::from)
                 .toList();
