@@ -30,11 +30,10 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: permit issuance (REV-5), then history for coordinators (REV-6)
+## Next slice: AI provider interface and fake adapter (M4)
 
 Starting point, to be confirmed in the pull request:
 
-- A permit can be issued only for an `APPROVED` application; the workflow already allows `APPROVED` to `ISSUED`.
-- The history action list is constrained in the database, so a new action needs a migration.
-- Decide whether a clash with an approved or issued application should stop issuance. Clashes are only a warning today (see [venue clashes](../features/review-workflow.md#venue-clashes)).
-- The coordinator can already read the history through the staff view; check that the coordinator screens show it before calling REV-6 done.
+- Define the provider interface in `api/.../ai/` and a fake adapter that needs no network or key. See [AI integration](ai.md).
+- AI suggests only; it never approves, rejects or issues anything (decision 0003).
+- Check [open-questions.md](../roadmap/open-questions.md) before building.

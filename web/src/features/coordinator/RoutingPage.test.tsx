@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, test } from 'vitest';
 import type { Application } from '../../api/applications';
 import type { RoutingDetail } from '../../api/coordinator';
-import { stubApi } from '../../test/fakeApi';
+import { problem, stubApi } from '../../test/fakeApi';
 import RoutingPage from './RoutingPage';
 
 const application: Application = {
@@ -55,7 +55,10 @@ const waiting: RoutingDetail = {
 };
 
 function renderPage(routes: Parameters<typeof stubApi>[0]) {
-  const calls = stubApi(routes);
+  const calls = stubApi({
+    'GET /api/v1/coordinator/applications/7/history': () => Response.json([]),
+    ...routes,
+  });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -141,4 +144,91 @@ test('says when nothing clashes', async () => {
   renderPage({ 'GET /api/v1/coordinator/applications/7': () => Response.json(waiting) });
 
   expect(await screen.findByText(/No other application uses this venue/)).toBeInTheDocument();
+});
+
+const approved: RoutingDetail = {
+  ...waiting,
+  application: { ...application, status: 'APPROVED' },
+  reviews: [{ code: 'POLICE', name: 'Police Department', status: 'APPROVED', comment: null }],
+};
+
+const issuedClash = {
+  id: 3,
+  eventName: 'Farmers Market',
+  status: 'ISSUED' as const,
+  setupStart: '2027-06-01T08:00:00Z',
+  teardownEnd: '2027-06-01T18:00:00Z',
+};
+
+test('issues the permit of an approved application and moves focus to the result', async () => {
+  const issued: RoutingDetail = {
+    ...approved,
+    application: { ...application, status: 'ISSUED', version: 2 },
+  };
+  const calls = renderPage({
+    'GET /api/v1/coordinator/applications/7': () => Response.json(approved),
+    'POST /api/v1/coordinator/applications/7/permit': () => Response.json(issued),
+    'GET /api/v1/coordinator/applications/approved': () => Response.json([]),
+    'GET /api/v1/coordinator/applications/7/history': () => Response.json([]),
+  });
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Issue permit' }));
+
+  expect(await screen.findByText('The permit has been issued.')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Issue permit' })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Permit' })).toHaveFocus();
+  expect(calls.some((call) => call.method === 'POST')).toBe(true);
+});
+
+test('cannot issue while a permit is already issued for the same venue and time', async () => {
+  renderPage({
+    'GET /api/v1/coordinator/applications/7': () =>
+      Response.json({ ...approved, clashes: [issuedClash] }),
+  });
+
+  expect(await screen.findByText(/so this one cannot be issued/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Issue permit' })).toBeDisabled();
+});
+
+test('a clash with an application that is only approved still allows issuing', async () => {
+  renderPage({
+    'GET /api/v1/coordinator/applications/7': () =>
+      Response.json({ ...approved, clashes: [{ ...issuedClash, status: 'APPROVED' }] }),
+  });
+
+  expect(await screen.findByRole('button', { name: 'Issue permit' })).toBeEnabled();
+  expect(screen.getByText(/Only a permit that is already issued/)).toBeInTheDocument();
+});
+
+test('shows the server reason when issuing is refused', async () => {
+  renderPage({
+    'GET /api/v1/coordinator/applications/7': () => Response.json(approved),
+    'POST /api/v1/coordinator/applications/7/permit': () =>
+      problem(409, { detail: 'A permit is already issued for this venue at an overlapping time.' }),
+  });
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Issue permit' }));
+
+  expect(await screen.findByText(/A permit is already issued for this venue/)).toBeInTheDocument();
+});
+
+test('shows the history of the application', async () => {
+  renderPage({
+    'GET /api/v1/coordinator/applications/7': () => Response.json(approved),
+    'GET /api/v1/coordinator/applications/7/history': () =>
+      Response.json([
+        {
+          at: '2027-01-02T10:00:00Z',
+          actorType: 'PERSON',
+          actorName: 'Demo Coordinator',
+          action: 'ROUTED',
+          fromStatus: 'SUBMITTED',
+          toStatus: 'IN_REVIEW',
+          comment: null,
+        },
+      ]),
+  });
+
+  expect(await screen.findByText('Sent to review by Demo Coordinator')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'History' })).toBeInTheDocument();
 });

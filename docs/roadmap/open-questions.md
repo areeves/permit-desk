@@ -18,4 +18,4 @@
 | Host a live demo? | No |
 | Do other departments review again after a resubmission? | Follow the [workflow](../architecture/workflow.md#resubmission). |
 | Which applications can an application clash with? | Any that still hold their venue and times (not draft, rejected or withdrawn). |
-| Does a venue clash stop routing? | No, it is a warning. Permit issuance decides whether it stops a permit. |
+| Does a venue clash stop routing? | No, it is a warning. Only a permit that is already issued for the same venue and time stops another permit; a clash with an approved one is a warning (decided for REV-5). |

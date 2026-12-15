@@ -8,5 +8,6 @@ public enum HistoryAction {
     REVIEW_APPROVED,
     REVIEW_REJECTED,
     CHANGES_REQUESTED,
-    RESUBMITTED
+    RESUBMITTED,
+    PERMIT_ISSUED
 }

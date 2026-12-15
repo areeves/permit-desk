@@ -19,8 +19,11 @@ import {
   type Clash,
   type RoutingDetail,
 } from '../../api/coordinator';
+import type { Status } from '../../api/applications';
 import EventFacts from '../../components/EventFacts';
 import { formatDateTime, reviewStatusLabels, statusLabels } from '../applications/labels';
+import CoordinatorHistory from './CoordinatorHistory';
+import PermitSection from './PermitSection';
 
 export default function RoutingPage() {
   const { id = '' } = useParams();
@@ -64,7 +67,7 @@ function Routing({ detail }: { detail: RoutingDetail }) {
         {application.eventName ?? 'Untitled application'}
       </Typography>
       <EventFacts application={application} />
-      <Clashes clashes={detail.clashes} />
+      <Clashes clashes={detail.clashes} status={application.status} />
       {waiting ? (
         <section aria-labelledby="routing-heading">
           <Typography id="routing-heading" component="h3" variant="h6">
@@ -127,11 +130,15 @@ function Routing({ detail }: { detail: RoutingDetail }) {
           </List>
         </section>
       )}
+      {(application.status === 'APPROVED' || application.status === 'ISSUED') && (
+        <PermitSection detail={detail} />
+      )}
+      <CoordinatorHistory id={application.id} version={application.version} />
     </Stack>
   );
 }
 
-function Clashes({ clashes }: { clashes: Clash[] }) {
+function Clashes({ clashes, status }: { clashes: Clash[]; status: Status }) {
   return (
     <section aria-labelledby="clashes-heading">
       <Typography id="clashes-heading" component="h3" variant="h6">
@@ -145,7 +152,9 @@ function Clashes({ clashes }: { clashes: Clash[] }) {
             {clashes.length === 1
               ? '1 other application uses this venue at an overlapping time.'
               : `${clashes.length} other applications use this venue at overlapping times.`}{' '}
-            You can still send this one to review.
+            {status === 'SUBMITTED' && 'You can still send this one to review.'}
+            {status === 'APPROVED' &&
+              'Only a permit that is already issued stops this one from being issued.'}
           </Alert>
           <List dense>
             {clashes.map((clash) => (
