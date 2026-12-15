@@ -26,6 +26,8 @@ import {
 } from '../../api/applications';
 import { ApiError } from '../../api/http';
 import AttachmentsPanel from './AttachmentsPanel';
+import ErrorSummary from './ErrorSummary';
+import { errorTargetId } from './errorTarget';
 import { toFields, toFormState, type FormState } from './formState';
 import { eventTypeLabels, flagLabels, statusLabels } from './labels';
 
@@ -67,7 +69,6 @@ export default function ApplicationEditor({ application, venues }: Props) {
     } catch (error) {
       if (error instanceof ApiError && error.problem?.errors) {
         setErrors(error.problem.errors);
-        setFailure('Some details are missing or need fixing. Check the fields marked below.');
       } else if (error instanceof ApiError && error.status === 409) {
         setFailure(error.message);
       } else {
@@ -99,6 +100,7 @@ export default function ApplicationEditor({ application, venues }: Props) {
     setForm((current) => ({ ...current, [name]: event.target.value }));
 
   const field = (name: FieldName, label: string, extra: Record<string, unknown> = {}) => ({
+    id: errorTargetId(name),
     name,
     label,
     value: form[name],
@@ -123,6 +125,7 @@ export default function ApplicationEditor({ application, venues }: Props) {
 
       {notice && <Alert severity="success">{notice}</Alert>}
       {failure && <Alert severity="error">{failure}</Alert>}
+      {Object.keys(errors).length > 0 && <ErrorSummary errors={errors} />}
 
       <Box
         component="form"

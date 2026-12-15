@@ -111,8 +111,13 @@ test('shows what is missing when a submit is refused, and keeps the typed text',
   fireEvent.change(await screen.findByLabelText('Event name'), { target: { value: 'Kept' } });
   fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
 
-  expect(await screen.findByText('Enter the organizer name.')).toBeInTheDocument();
-  expect(screen.getByRole('alert')).toHaveTextContent('missing');
+  const link = await screen.findByRole('link', { name: 'Enter the organizer name.' });
+  expect(screen.getByRole('alert')).toHaveFocus();
+  fireEvent.click(link);
+  expect(screen.getByLabelText('Organizer name')).toHaveFocus();
+  expect(screen.getByLabelText('Organizer name')).toHaveAccessibleDescription(
+    'Enter the organizer name.',
+  );
   expect(screen.getByLabelText('Event name')).toHaveValue('Kept');
 });
 
@@ -141,4 +146,33 @@ test('says so when the application does not exist', async () => {
   });
 
   expect(await screen.findByText('There is no such application.')).toBeInTheDocument();
+});
+
+test('names a missing document and leads to its upload button', async () => {
+  const message = 'Upload the certificate of insurance.';
+  renderPage({
+    'GET /api/v1/applications/7': () => Response.json(draft),
+    'GET /api/v1/applications/7/attachments': () =>
+      Response.json([
+        {
+          kind: 'INSURANCE_CERTIFICATE',
+          label: 'Certificate of insurance',
+          required: true,
+          reason: 'Every event needs one.',
+          attachment: null,
+        },
+      ]),
+    'PUT /api/v1/applications/7': () => Response.json({ ...draft, version: 4 }),
+    'POST /api/v1/applications/7/submit': () =>
+      problem(422, { errors: { 'attachments.INSURANCE_CERTIFICATE': message } }),
+  });
+
+  await screen.findByLabelText('Upload certificate of insurance');
+  fireEvent.click(screen.getByRole('button', { name: 'Submit application' }));
+  fireEvent.click(await screen.findByRole('link', { name: message }));
+
+  const upload = screen.getByLabelText('Upload certificate of insurance');
+  expect(upload).toHaveFocus();
+  expect(upload).toHaveAttribute('aria-invalid', 'true');
+  expect(upload).toHaveAccessibleDescription(message);
 });
