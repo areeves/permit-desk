@@ -195,6 +195,59 @@ class CoordinatorApiTest {
                 .andExpect(jsonPath("$.reviews", hasSize(1)));
     }
 
+    @Test
+    void overlappingApplicationsAtTheSameVenueClashAndAreListed() throws Exception {
+        long other = submitComplete(mvc, applicant, venueId, "First " + now(), "", "2028-03-01");
+        long id = submitComplete(mvc, applicant, venueId, "Second " + now(), "", "2028-03-01");
+
+        mvc.perform(get(BASE + "/" + id).session(coordinator))
+                .andExpect(jsonPath("$.clashes", hasSize(1)))
+                .andExpect(jsonPath("$.clashes[0].id").value((int) other))
+                .andExpect(jsonPath("$.clashes[0].status").value("SUBMITTED"))
+                .andExpect(jsonPath("$.clashes[0].setupStart").value("2028-03-01T08:00:00Z"));
+        mvc.perform(get(BASE + "/" + other).session(coordinator))
+                .andExpect(jsonPath("$.clashes[0].id").value((int) id));
+
+        String queue =
+                mvc.perform(get(BASE).session(coordinator))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+        List<Integer> clashes =
+                JsonPath.read(queue, "$[?(@.id==" + id + " || @.id==" + other + ")].clashes");
+        assertThat(clashes).containsExactly(1, 1);
+    }
+
+    @Test
+    void differentVenuesOrDaysDoNotClash() throws Exception {
+        long park = venueIdNamed(mvc, applicant, "Tower Green");
+        long market = venueIdNamed(mvc, applicant, "Market Street");
+        submitComplete(mvc, applicant, park, "Park " + now(), "", "2028-04-01");
+        submitComplete(mvc, applicant, market, "Street " + now(), "", "2028-04-02");
+        long id = submitComplete(mvc, applicant, market, "Other " + now(), "", "2028-04-03");
+
+        mvc.perform(get(BASE + "/" + id).session(coordinator))
+                .andExpect(jsonPath("$.clashes", hasSize(0)));
+    }
+
+    @Test
+    void withdrawnApplicationsDoNotClashButRoutedOnesDo() throws Exception {
+        long pulled = submitComplete(mvc, applicant, venueId, "Pulled " + now(), "", "2028-05-01");
+        mvc.perform(
+                        post("/api/v1/applications/" + pulled + "/withdraw")
+                                .session(applicant)
+                                .with(csrf()))
+                .andExpect(status().isOk());
+        long routed = submitComplete(mvc, applicant, venueId, "Routed " + now(), "", "2028-05-01");
+        route(routed, "[\"FIRE\"]").andExpect(status().isOk());
+        long id = submitComplete(mvc, applicant, venueId, "Newest " + now(), "", "2028-05-01");
+
+        mvc.perform(get(BASE + "/" + id).session(coordinator))
+                .andExpect(jsonPath("$.clashes", hasSize(1)))
+                .andExpect(jsonPath("$.clashes[0].id").value((int) routed))
+                .andExpect(jsonPath("$.clashes[0].status").value("IN_REVIEW"));
+    }
+
     private ResultActions route(long id, String departmentsJson) throws Exception {
         return mvc.perform(
                 put(BASE + "/" + id + "/routing")

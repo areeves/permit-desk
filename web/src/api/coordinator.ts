@@ -1,5 +1,5 @@
 import { apiRequest } from './http';
-import type { Application } from './applications';
+import type { Application, Status } from './applications';
 
 export interface QueueItem {
   id: number;
@@ -7,6 +7,16 @@ export interface QueueItem {
   venueName: string | null;
   eventStart: string | null;
   expectedAttendance: number | null;
+  /** How many other applications clash with this one. Only the coordinator's queue sends it. */
+  clashes?: number;
+}
+
+export interface Clash {
+  id: number;
+  eventName: string | null;
+  status: Status;
+  setupStart: string | null;
+  teardownEnd: string | null;
 }
 
 export interface Department {
@@ -28,6 +38,7 @@ export interface RoutingDetail {
   suggestions: Suggestion[];
   departments: Department[];
   reviews: DepartmentReview[];
+  clashes: Clash[];
 }
 
 const base = '/api/v1/coordinator/applications';

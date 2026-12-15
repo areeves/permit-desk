@@ -51,6 +51,7 @@ const waiting: RoutingDetail = {
   ],
   departments,
   reviews: [],
+  clashes: [],
 };
 
 function renderPage(routes: Parameters<typeof stubApi>[0]) {
@@ -108,4 +109,36 @@ test('needs at least one department, and says when no rule applied', async () =>
 
   expect(await screen.findByText(/No routing rule applies/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Send to review' })).toBeDisabled();
+});
+
+test('lists applications that clash with this one, and still allows sending it', async () => {
+  renderPage({
+    'GET /api/v1/coordinator/applications/7': () =>
+      Response.json({
+        ...waiting,
+        clashes: [
+          {
+            id: 3,
+            eventName: 'Farmers Market',
+            status: 'IN_REVIEW',
+            setupStart: '2027-06-01T08:00:00Z',
+            teardownEnd: '2027-06-01T18:00:00Z',
+          },
+        ],
+      }),
+  });
+
+  expect(await screen.findByText(/1 other application uses this venue/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Farmers Market' })).toHaveAttribute(
+    'href',
+    '/applications/3',
+  );
+  expect(screen.getByText(/In review/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Send to review' })).toBeEnabled();
+});
+
+test('says when nothing clashes', async () => {
+  renderPage({ 'GET /api/v1/coordinator/applications/7': () => Response.json(waiting) });
+
+  expect(await screen.findByText(/No other application uses this venue/)).toBeInTheDocument();
 });

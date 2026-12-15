@@ -13,9 +13,14 @@ import Typography from '@mui/material/Typography';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router';
-import { confirmRouting, getRoutingDetail, type RoutingDetail } from '../../api/coordinator';
+import {
+  confirmRouting,
+  getRoutingDetail,
+  type Clash,
+  type RoutingDetail,
+} from '../../api/coordinator';
 import EventFacts from '../../components/EventFacts';
-import { reviewStatusLabels } from '../applications/labels';
+import { formatDateTime, reviewStatusLabels, statusLabels } from '../applications/labels';
 
 export default function RoutingPage() {
   const { id = '' } = useParams();
@@ -59,6 +64,7 @@ function Routing({ detail }: { detail: RoutingDetail }) {
         {application.eventName ?? 'Untitled application'}
       </Typography>
       <EventFacts application={application} />
+      <Clashes clashes={detail.clashes} />
       {waiting ? (
         <section aria-labelledby="routing-heading">
           <Typography id="routing-heading" component="h3" variant="h6">
@@ -122,5 +128,41 @@ function Routing({ detail }: { detail: RoutingDetail }) {
         </section>
       )}
     </Stack>
+  );
+}
+
+function Clashes({ clashes }: { clashes: Clash[] }) {
+  return (
+    <section aria-labelledby="clashes-heading">
+      <Typography id="clashes-heading" component="h3" variant="h6">
+        Venue clashes
+      </Typography>
+      {clashes.length === 0 ? (
+        <Typography>No other application uses this venue at these times.</Typography>
+      ) : (
+        <>
+          <Alert severity="warning">
+            {clashes.length === 1
+              ? '1 other application uses this venue at an overlapping time.'
+              : `${clashes.length} other applications use this venue at overlapping times.`}{' '}
+            You can still send this one to review.
+          </Alert>
+          <List dense>
+            {clashes.map((clash) => (
+              <ListItem key={clash.id} disableGutters>
+                <ListItemText
+                  primary={
+                    <Link component={RouterLink} to={`/applications/${clash.id}`}>
+                      {clash.eventName ?? 'Untitled application'}
+                    </Link>
+                  }
+                  secondary={`${statusLabels[clash.status]}, ${formatDateTime(clash.setupStart)} to ${formatDateTime(clash.teardownEnd)}`}
+                />
+              </ListItem>
+            ))}
+          </List>
+        </>
+      )}
+    </section>
   );
 }

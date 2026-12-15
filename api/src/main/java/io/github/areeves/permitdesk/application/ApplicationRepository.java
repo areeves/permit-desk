@@ -1,6 +1,7 @@
 package io.github.areeves.permitdesk.application;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,8 @@ interface ApplicationRepository extends JpaRepository<Application, Long> {
     List<Application> findByOwnerIdOrderByUpdatedAtDesc(Long ownerId);
 
     List<Application> findByStatusOrderByEventStartAscIdAsc(ApplicationStatus status);
+
+    List<Application> findByStatusIn(Collection<ApplicationStatus> statuses);
 
     Optional<Application> findByIdAndOwnerId(Long id, Long ownerId);
 

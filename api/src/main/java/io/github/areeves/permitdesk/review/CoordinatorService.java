@@ -6,11 +6,14 @@ import io.github.areeves.permitdesk.application.ApplicationView;
 import io.github.areeves.permitdesk.identity.Department;
 import io.github.areeves.permitdesk.identity.DepartmentService;
 import io.github.areeves.permitdesk.review.CoordinatorViews.DepartmentView;
-import io.github.areeves.permitdesk.review.CoordinatorViews.QueueItem;
+import io.github.areeves.permitdesk.review.CoordinatorViews.ClashView;
+import io.github.areeves.permitdesk.review.CoordinatorViews.CoordinatorQueueItem;
 import io.github.areeves.permitdesk.review.CoordinatorViews.ReviewView;
 import io.github.areeves.permitdesk.review.CoordinatorViews.RoutingDetail;
 import io.github.areeves.permitdesk.review.CoordinatorViews.SuggestionView;
+import io.github.areeves.permitdesk.venue.ClashRules;
 import java.time.Clock;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +45,30 @@ class CoordinatorService {
     }
 
     @Transactional(readOnly = true)
-    List<QueueItem> queue() {
-        return applications.awaitingRouting().stream().map(QueueItem::from).toList();
+    List<CoordinatorQueueItem> queue() {
+        List<ApplicationView> holding = applications.holdingVenues();
+        return applications.awaitingRouting().stream()
+                .map(item -> CoordinatorQueueItem.from(item, clashesOf(item, holding).size()))
+                .toList();
+    }
+
+    /** Other applications that hold the same venue at an overlapping time, soonest first. */
+    private static List<ApplicationView> clashesOf(
+            ApplicationView application, List<ApplicationView> holding) {
+        if (application.venueId() == null) {
+            return List.of();
+        }
+        return holding.stream()
+                .filter(other -> other.id() != application.id())
+                .filter(other -> application.venueId().equals(other.venueId()))
+                .filter(other ->
+                        ClashRules.overlaps(
+                                application.setupStart(),
+                                application.teardownEnd(),
+                                other.setupStart(),
+                                other.teardownEnd()))
+                .sorted(Comparator.comparing(ApplicationView::setupStart))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -102,6 +127,10 @@ class CoordinatorService {
                 reviews.findByApplicationIdOrderByIdAsc(application.id()).stream()
                         .map(ReviewView::from)
                         .toList();
-        return new RoutingDetail(application, suggestions, all, current);
+        List<ClashView> clashes =
+                clashesOf(application, applications.holdingVenues()).stream()
+                        .map(ClashView::from)
+                        .toList();
+        return new RoutingDetail(application, suggestions, all, current, clashes);
     }
 }

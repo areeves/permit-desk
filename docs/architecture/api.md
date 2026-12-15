@@ -20,8 +20,8 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 | `DELETE /applications/{id}/attachments/{attachmentId}` | remove |
 | `GET /venues` | the fixed list of venues |
 | `POST /applications/{id}/attachments` | upload |
-| `GET /coordinator/applications` | applications waiting to be routed, soonest event first (coordinator only) |
-| `GET /coordinator/applications/{id}` | the application, suggested departments with reasons, all departments, and any reviews |
+| `GET /coordinator/applications` | applications waiting to be routed, soonest event first, each with `clashes`, the number of other applications that clash with it (coordinator only) |
+| `GET /coordinator/applications/{id}` | the application, suggested departments with reasons, all departments, any reviews, and `clashes`: the other applications at the same venue at an overlapping time |
 | `PUT /coordinator/applications/{id}/routing` | confirm departments (`{"departments": ["POLICE"]}`); starts the review. 400 for none or an unknown code, 409 unless submitted |
 | `GET /reviewer/applications` | applications waiting for the reviewer's department, soonest event first (reviewer only) |
 | `GET /reviewer/applications/{id}` | the application, the department's review, documents and history |

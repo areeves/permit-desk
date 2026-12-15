@@ -30,11 +30,11 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: venue clashes (REV-3), then permit issuance (REV-5)
+## Next slice: permit issuance (REV-5), then history for coordinators (REV-6)
 
 Starting point, to be confirmed in the pull request:
 
-- A clash is the same venue with overlapping setup-to-teardown times (see the [domain model](domain-model.md)). The `venue` package is where detection belongs.
-- The coordinator queue should also show blocked items (REV-1).
 - A permit can be issued only for an `APPROVED` application; the workflow already allows `APPROVED` to `ISSUED`.
 - The history action list is constrained in the database, so a new action needs a migration.
+- Decide whether a clash with an approved or issued application should stop issuance. Clashes are only a warning today (see [venue clashes](../features/review-workflow.md#venue-clashes)).
+- The coordinator can already read the history through the staff view; check that the coordinator screens show it before calling REV-6 done.
