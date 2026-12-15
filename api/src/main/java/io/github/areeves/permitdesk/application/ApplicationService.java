@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class ApplicationService {
     private final AttachmentRepository attachments;
     private final UserService users;
     private final VenueService venues;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     ApplicationService(
@@ -33,12 +35,14 @@ public class ApplicationService {
             AttachmentRepository attachments,
             UserService users,
             VenueService venues,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.applications = applications;
         this.history = history;
         this.attachments = attachments;
         this.users = users;
         this.venues = venues;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -57,7 +61,7 @@ public class ApplicationService {
         Application application = new Application(user, now);
         application.apply(form, venueFor(form), now);
         applications.saveAndFlush(application);
-        record(application, user, HistoryAction.CREATED, null);
+        record(application, user, HistoryAction.CREATED, null, null);
         return ApplicationView.from(application);
     }
 
@@ -83,7 +87,62 @@ public class ApplicationService {
         User actor = users.requireByEmail(actorEmail);
         Application application = visibleToStaff(id);
         requireMove(application, ApplicationStatus.IN_REVIEW);
-        return move(application, actor, ApplicationStatus.IN_REVIEW, HistoryAction.ROUTED);
+        return move(application, actor, ApplicationStatus.IN_REVIEW, HistoryAction.ROUTED, null);
+    }
+
+    /** Applications that departments are reviewing now, soonest event first. */
+    @Transactional(readOnly = true)
+    public List<ApplicationView> inReview() {
+        return applications
+                .findByStatusOrderByEventStartAscIdAsc(ApplicationStatus.IN_REVIEW)
+                .stream()
+                .map(ApplicationView::from)
+                .toList();
+    }
+
+    /** The history of any application that has left draft. */
+    @Transactional(readOnly = true)
+    public List<HistoryView> historyForStaff(long id) {
+        return historyOf(visibleToStaff(id));
+    }
+
+    /**
+     * Reads an application and holds it until the caller's transaction ends. Call this before
+     * reading anything that a decision depends on.
+     */
+    @Transactional
+    public ApplicationView lockForDecision(long id) {
+        return ApplicationView.from(
+                applications
+                        .findForUpdate(id)
+                        .filter(application -> application.getStatus() != ApplicationStatus.DRAFT)
+                        .orElseThrow(ApplicationService::notFound));
+    }
+
+    /** One department approved. The application is approved once every department has. */
+    @Transactional
+    public void recordApproval(String actorEmail, long id, String comment, boolean allApproved) {
+        decide(
+                actorEmail,
+                id,
+                allApproved ? ApplicationStatus.APPROVED : ApplicationStatus.IN_REVIEW,
+                HistoryAction.REVIEW_APPROVED,
+                comment);
+    }
+
+    @Transactional
+    public void recordRejection(String actorEmail, long id, String comment) {
+        decide(actorEmail, id, ApplicationStatus.REJECTED, HistoryAction.REVIEW_REJECTED, comment);
+    }
+
+    @Transactional
+    public void recordChangeRequest(String actorEmail, long id, String comment) {
+        decide(
+                actorEmail,
+                id,
+                ApplicationStatus.CHANGES_REQUESTED,
+                HistoryAction.CHANGES_REQUESTED,
+                comment);
     }
 
     @Transactional(readOnly = true)
@@ -105,17 +164,30 @@ public class ApplicationService {
         return ApplicationView.from(application);
     }
 
+    /** Submits a draft, or sends back an application that a department asked to change. */
     @Transactional
     ApplicationView submit(String email, long id) {
         User user = users.requireByEmail(email);
         Application application = owned(user, id);
-        requireMove(application, ApplicationStatus.SUBMITTED);
+        boolean resubmission =
+                application.getStatus() == ApplicationStatus.CHANGES_REQUESTED
+                        && history.existsByApplicationIdAndAction(id, HistoryAction.ROUTED);
+        ApplicationStatus next =
+                resubmission ? ApplicationStatus.IN_REVIEW : ApplicationStatus.SUBMITTED;
+        requireMove(application, next);
         Map<String, String> problems = new LinkedHashMap<>(SubmissionCheck.problems(application));
         problems.putAll(AttachmentRequirements.missing(application, uploadedKinds(id)));
         if (!problems.isEmpty()) {
             throw new ApplicationIncompleteException(problems);
         }
-        return move(application, user, ApplicationStatus.SUBMITTED, HistoryAction.SUBMITTED);
+        if (!resubmission) {
+            return move(application, user, next, HistoryAction.SUBMITTED, null);
+        }
+        application.startNewRevision();
+        ApplicationView resubmitted =
+                move(application, user, next, HistoryAction.RESUBMITTED, null);
+        events.publishEvent(new ApplicationResubmitted(resubmitted));
+        return resubmitted;
     }
 
     @Transactional
@@ -123,28 +195,60 @@ public class ApplicationService {
         User user = users.requireByEmail(email);
         Application application = owned(user, id);
         requireMove(application, ApplicationStatus.WITHDRAWN);
-        return move(application, user, ApplicationStatus.WITHDRAWN, HistoryAction.WITHDRAWN);
+        return move(application, user, ApplicationStatus.WITHDRAWN, HistoryAction.WITHDRAWN, null);
     }
 
     @Transactional(readOnly = true)
     List<HistoryView> history(String email, long id) {
-        Application application = owned(email, id);
+        return historyOf(owned(email, id));
+    }
+
+    private List<HistoryView> historyOf(Application application) {
         return history.findByApplicationIdOrderByOccurredAtAscIdAsc(application.getId()).stream()
                 .map(HistoryView::from)
                 .toList();
     }
 
+    /** Records a department's decision, moving the application if {@code next} is new. */
+    private void decide(
+            String actorEmail,
+            long id,
+            ApplicationStatus next,
+            HistoryAction action,
+            String comment) {
+        User actor = users.requireByEmail(actorEmail);
+        Application application = visibleToStaff(id);
+        if (application.getStatus() != ApplicationStatus.IN_REVIEW) {
+            throw conflict("This application is not in review.");
+        }
+        if (next == ApplicationStatus.IN_REVIEW) {
+            application.touch(clock.instant());
+            applications.saveAndFlush(application);
+            record(application, actor, action, ApplicationStatus.IN_REVIEW, comment);
+        } else {
+            move(application, actor, next, action, comment);
+        }
+    }
+
     private ApplicationView move(
-            Application application, User user, ApplicationStatus next, HistoryAction action) {
+            Application application,
+            User user,
+            ApplicationStatus next,
+            HistoryAction action,
+            String comment) {
         ApplicationStatus previous = application.getStatus();
         application.moveTo(next, clock.instant());
         applications.saveAndFlush(application);
-        record(application, user, action, previous);
+        record(application, user, action, previous, comment);
         return ApplicationView.from(application);
     }
 
     private void record(
-            Application application, User user, HistoryAction action, ApplicationStatus from) {
+            Application application,
+            User user,
+            HistoryAction action,
+            ApplicationStatus from,
+            String comment) {
         history.save(
                 new HistoryEntry(
                         application,
@@ -153,7 +257,8 @@ public class ApplicationService {
                         user,
                         action,
                         from,
-                        application.getStatus()));
+                        application.getStatus(),
+                        comment));
     }
 
     private Set<AttachmentKind> uploadedKinds(long applicationId) {
@@ -183,8 +288,12 @@ public class ApplicationService {
         return applications
                 .findById(id)
                 .filter(application -> application.getStatus() != ApplicationStatus.DRAFT)
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
+                .orElseThrow(ApplicationService::notFound);
+    }
+
+    /** For callers that have already checked who is asking. */
+    Application existing(long id) {
+        return applications.findById(id).orElseThrow(ApplicationService::notFound);
     }
 
     Application owned(String email, long id) {
@@ -194,8 +303,11 @@ public class ApplicationService {
     Application owned(User user, long id) {
         return applications
                 .findByIdAndOwnerId(id, user.getId())
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application."));
+                .orElseThrow(ApplicationService::notFound);
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "No such application.");
     }
 
     private static ResponseStatusException conflict(String message) {

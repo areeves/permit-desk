@@ -2,7 +2,7 @@ package io.github.areeves.permitdesk.application;
 
 import java.time.Instant;
 
-record AttachmentView(
+public record AttachmentView(
         long id, String filename, String contentType, long sizeBytes, Instant uploadedAt) {
 
     static AttachmentView from(Attachment attachment) {

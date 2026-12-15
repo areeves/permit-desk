@@ -33,6 +33,8 @@ class Review {
 
     private Instant createdAt;
 
+    private String comment;
+
     protected Review() {}
 
     Review(long applicationId, Department department, Instant now) {
@@ -40,6 +42,25 @@ class Review {
         this.department = department;
         this.status = ReviewStatus.PENDING;
         this.createdAt = now;
+    }
+
+    void decide(ReviewStatus decision, String comment) {
+        this.status = decision;
+        this.comment = comment;
+    }
+
+    /** Puts the review back in the department's queue. The history keeps what it said before. */
+    void reopen() {
+        this.status = ReviewStatus.PENDING;
+        this.comment = null;
+    }
+
+    long getApplicationId() {
+        return applicationId;
+    }
+
+    String getComment() {
+        return comment;
     }
 
     Department getDepartment() {

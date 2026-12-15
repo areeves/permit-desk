@@ -1,6 +1,6 @@
 package io.github.areeves.permitdesk.application;
 
-enum AttachmentKind {
+public enum AttachmentKind {
     INSURANCE_CERTIFICATE("Certificate of insurance"),
     SITE_PLAN("Site plan"),
     ROUTE_MAP("Route map");

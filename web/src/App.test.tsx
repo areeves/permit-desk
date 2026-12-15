@@ -109,8 +109,17 @@ test('coordinators see the queue of applications waiting for routing', async () 
   expect(await screen.findByText(/Nothing is waiting/)).toBeInTheDocument();
 });
 
+test('reviewers see what is waiting for their department', async () => {
+  renderApp({
+    ...signedInAs('REVIEWER'),
+    'GET /api/v1/reviewer/applications': () => Response.json([]),
+  });
+
+  expect(await screen.findByText(/Nothing is waiting for your decision/)).toBeInTheDocument();
+});
+
 test('other roles are told there is nothing for them yet', async () => {
-  renderApp(signedInAs('REVIEWER'));
+  renderApp(signedInAs('ADMIN'));
 
   expect(await screen.findByText(/no screens for your role/)).toBeInTheDocument();
 });

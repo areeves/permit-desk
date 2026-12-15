@@ -1,8 +1,12 @@
 package io.github.areeves.permitdesk.application;
 
-enum HistoryAction {
+public enum HistoryAction {
     CREATED,
     SUBMITTED,
     ROUTED,
-    WITHDRAWN
+    WITHDRAWN,
+    REVIEW_APPROVED,
+    REVIEW_REJECTED,
+    CHANGES_REQUESTED,
+    RESUBMITTED
 }

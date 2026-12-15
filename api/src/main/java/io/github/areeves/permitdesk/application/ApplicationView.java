@@ -6,6 +6,7 @@ import java.time.Instant;
 public record ApplicationView(
         long id,
         long version,
+        int revision,
         ApplicationStatus status,
         boolean editable,
         boolean withdrawable,
@@ -36,6 +37,7 @@ public record ApplicationView(
         return new ApplicationView(
                 application.getId(),
                 application.getVersion(),
+                application.getRevision(),
                 application.getStatus(),
                 application.getStatus().isEditable(),
                 ApplicationWorkflow.canMove(application.getStatus(), ApplicationStatus.WITHDRAWN),

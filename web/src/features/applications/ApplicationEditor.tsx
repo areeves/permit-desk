@@ -51,6 +51,7 @@ export default function ApplicationEditor({ application, venues }: Props) {
   const [busy, setBusy] = useState(false);
   const [confirmingWithdraw, setConfirmingWithdraw] = useState(false);
   const readOnly = !application.editable;
+  const resubmitting = application.status === 'CHANGES_REQUESTED';
 
   function remember(saved: Application) {
     queryClient.setQueryData(['application', String(saved.id)], saved);
@@ -82,14 +83,17 @@ export default function ApplicationEditor({ application, venues }: Props) {
   const save = () =>
     run(
       () => updateApplication(application.id, toFields(form), application.version),
-      'Draft saved.',
+      resubmitting ? 'Changes saved.' : 'Draft saved.',
     );
 
   const submit = () =>
-    run(async () => {
-      remember(await updateApplication(application.id, toFields(form), application.version));
-      return submitApplication(application.id);
-    }, 'Application submitted.');
+    run(
+      async () => {
+        remember(await updateApplication(application.id, toFields(form), application.version));
+        return submitApplication(application.id);
+      },
+      resubmitting ? 'Application resubmitted.' : 'Application submitted.',
+    );
 
   const withdraw = () => {
     setConfirmingWithdraw(false);
@@ -201,10 +205,10 @@ export default function ApplicationEditor({ application, venues }: Props) {
           {application.editable && (
             <>
               <Button variant="outlined" onClick={() => void save()} disabled={busy}>
-                Save draft
+                {resubmitting ? 'Save changes' : 'Save draft'}
               </Button>
               <Button type="submit" variant="contained" disabled={busy}>
-                Submit application
+                {resubmitting ? 'Resubmit application' : 'Submit application'}
               </Button>
             </>
           )}

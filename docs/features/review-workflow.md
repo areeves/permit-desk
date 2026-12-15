@@ -25,3 +25,12 @@
 The thresholds are invented for the demo.
 
 Routing rules only suggest. The coordinator confirms the list, and may add or remove departments. If no rule applies, the coordinator must still choose at least one department. An application can be routed once; what happens after a department asks for changes is covered with REV-4.
+
+## Decisions
+
+- A reviewer sees only applications sent to their department, with the documents and history. Other applications look like they do not exist.
+- Each department decides once per round. A comment, up to 2,000 characters, is required to reject or request changes.
+- One rejection rejects the application. It is approved when every department has approved.
+- While changes are requested no department can decide. The applicant edits and resubmits; see [resubmission](../architecture/workflow.md#resubmission).
+- A decision names the revision the reviewer read, so one made on a copy from before a resubmission is refused.
+- The history shows each decision and comment to the applicant and to every reviewing department.

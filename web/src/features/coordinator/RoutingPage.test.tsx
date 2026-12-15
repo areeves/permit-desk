@@ -10,6 +10,7 @@ import RoutingPage from './RoutingPage';
 const application: Application = {
   id: 7,
   version: 1,
+  revision: 1,
   status: 'SUBMITTED',
   editable: false,
   withdrawable: true,
@@ -80,8 +81,8 @@ test('sends the chosen departments to review', async () => {
     ...waiting,
     application: { ...application, status: 'IN_REVIEW' },
     reviews: [
-      { code: 'FIRE', name: 'Fire Department', status: 'PENDING' },
-      { code: 'POLICE', name: 'Police Department', status: 'PENDING' },
+      { code: 'FIRE', name: 'Fire Department', status: 'PENDING', comment: null },
+      { code: 'POLICE', name: 'Police Department', status: 'PENDING', comment: null },
     ],
   };
   const calls = renderPage({

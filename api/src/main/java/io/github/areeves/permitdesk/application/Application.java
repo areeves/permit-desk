@@ -25,6 +25,8 @@ class Application {
 
     @Version private long version;
 
+    private int revision = 1;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id")
     private User owner;
@@ -97,6 +99,15 @@ class Application {
         this.updatedAt = now;
     }
 
+    /** Marks a change that leaves the status alone, such as one department approving. */
+    void touch(Instant now) {
+        this.updatedAt = now;
+    }
+
+    void startNewRevision() {
+        this.revision++;
+    }
+
     private static String clean(String text) {
         if (text == null || text.isBlank()) {
             return null;
@@ -110,6 +121,10 @@ class Application {
 
     long getVersion() {
         return version;
+    }
+
+    int getRevision() {
+        return revision;
     }
 
     User getOwner() {

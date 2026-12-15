@@ -7,6 +7,7 @@ import { Link as RouterLink, useParams } from 'react-router';
 import { getApplication, listVenues } from '../../api/applications';
 import { ApiError } from '../../api/http';
 import ApplicationEditor from './ApplicationEditor';
+import ChangeRequest from './ChangeRequest';
 import HistoryList from './HistoryList';
 
 export default function ApplicationPage() {
@@ -31,6 +32,9 @@ export default function ApplicationPage() {
       ) : null}
       {application.data && venues.data && (
         <>
+          {application.data.status === 'CHANGES_REQUESTED' && (
+            <ChangeRequest id={application.data.id} version={application.data.version} />
+          )}
           <ApplicationEditor application={application.data} venues={venues.data} />
           <HistoryList id={application.data.id} version={application.data.version} />
         </>

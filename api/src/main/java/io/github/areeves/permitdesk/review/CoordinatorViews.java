@@ -30,7 +30,16 @@ final class CoordinatorViews {
 
     record SuggestionView(String code, String name, List<String> reasons) {}
 
-    record ReviewView(String code, String name, ReviewStatus status) {}
+    record ReviewView(String code, String name, ReviewStatus status, String comment) {
+
+        static ReviewView from(Review review) {
+            return new ReviewView(
+                    review.getDepartment().getCode(),
+                    review.getDepartment().getName(),
+                    review.getStatus(),
+                    review.getComment());
+        }
+    }
 
     record RoutingDetail(
             ApplicationView application,
