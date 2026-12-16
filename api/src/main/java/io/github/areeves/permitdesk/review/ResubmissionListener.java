@@ -58,11 +58,11 @@ class ResubmissionListener {
         Set<String> suggested = RoutingRules.suggest(RoutingFacts.of(application)).keySet();
         rerouted.stream()
                 .filter(code -> suggested.contains(code) && !included.contains(code))
-                .forEach(code ->
-                        reviews.save(
-                                new Review(
-                                        application.id(),
-                                        departments.findByCode(code).orElseThrow(),
-                                        clock.instant())));
+                .forEach(code -> addReview(application.id(), code));
+    }
+
+    private void addReview(long applicationId, String code) {
+        var department = departments.findByCode(code).orElseThrow();
+        reviews.save(new Review(applicationId, department, clock.instant()));
     }
 }

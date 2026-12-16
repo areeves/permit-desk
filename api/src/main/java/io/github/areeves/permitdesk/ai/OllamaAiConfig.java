@@ -36,19 +36,20 @@ class OllamaAiConfig {
                         .baseUrl(properties.baseUrl())
                         .restClientBuilder(RestClient.builder().requestFactory(requests))
                         .build();
+        var options =
+                OllamaChatOptions.builder()
+                        .model(properties.model())
+                        .temperature(0.0)
+                        .numCtx(16_384)
+                        .disableThinking()
+                        .build();
         // No retries: on a CPU a second attempt can double an already long wait.
+        var noRetries = new RetryTemplate(RetryPolicy.builder().maxRetries(0).build());
         var model =
                 OllamaChatModel.builder()
                         .ollamaApi(api)
-                        .options(
-                                OllamaChatOptions.builder()
-                                        .model(properties.model())
-                                        .temperature(0.0)
-                                        .numCtx(16_384)
-                                        .disableThinking()
-                                        .build())
-                        .retryTemplate(
-                                new RetryTemplate(RetryPolicy.builder().maxRetries(0).build()))
+                        .options(options)
+                        .retryTemplate(noRetries)
                         .build();
         return new OllamaClient(ChatClient.create(model), properties.model(), city.name());
     }
