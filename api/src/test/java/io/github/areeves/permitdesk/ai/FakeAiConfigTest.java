@@ -13,20 +13,18 @@ class FakeAiConfigTest {
     @Test
     void providesBothExtractorsWhenSelected() {
         runner.withPropertyValues("app.ai.provider=fake")
-                .run(
-                        context -> {
-                            assertThat(context).hasSingleBean(DraftExtractor.class);
-                            assertThat(context).hasSingleBean(CertificateExtractor.class);
-                        });
+                .run(context -> {
+                    assertThat(context).hasSingleBean(DraftExtractor.class);
+                    assertThat(context).hasSingleBean(CertificateExtractor.class);
+                });
     }
 
     @Test
     void staysOutOfTheWayWhenAnotherProviderIsSelected() {
         runner.withPropertyValues("app.ai.provider=ollama")
-                .run(
-                        context -> {
-                            assertThat(context).doesNotHaveBean(DraftExtractor.class);
-                            assertThat(context).doesNotHaveBean(CertificateExtractor.class);
-                        });
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(DraftExtractor.class);
+                    assertThat(context).doesNotHaveBean(CertificateExtractor.class);
+                });
     }
 }
