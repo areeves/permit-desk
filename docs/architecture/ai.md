@@ -7,7 +7,7 @@ The rest of the app depends on a small interface, for example `DraftExtractor` a
 - **Ollama:** the first real adapter, through Spring AI. The default under Docker Compose.
 - **Fake:** canned, deterministic responses. Used by tests, and selectable with `AI_PROVIDER=fake`.
 
-The provider is chosen with `AI_PROVIDER` (`app.ai.provider`). Until the Ollama adapter exists, only `fake` is available and it is the default, including under Compose.
+The provider is chosen with `AI_PROVIDER` (`app.ai.provider`): `ollama` is the default under Compose, and `fake` is the default when the API runs on its own. `AI_PROVIDER=fake docker compose up web` starts the app without the Ollama service.
 
 A public model can be added later as another adapter.
 

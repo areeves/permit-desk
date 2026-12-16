@@ -11,6 +11,8 @@ AI reduces typing and checking. It never decides.
 
 AI-2 flags a certificate that expires before teardown ends, names a different organizer, or has less than the required coverage. The model extracts the values; Java code compares them.
 
+For AI-1, relative dates such as "tomorrow" resolve in the applicant's time zone. The browser sends its IANA time zone with the draft request, the server validates it and falls back to UTC, and the draft form shows which time zone will be sent. Deadlines and permit validity do not use the browser's time zone.
+
 ## Rules
 
 - Suggestions are visibly marked until a person accepts or edits them.
