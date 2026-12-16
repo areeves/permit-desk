@@ -46,9 +46,11 @@ jobs:
     needs: [api, web]
     env:
       CITY_NAME: Smoketown
+      # With `web` as the only target below, Ollama is not started and no model is downloaded.
+      AI_PROVIDER: fake
     steps:
       - uses: actions/checkout@v7
-      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - run: docker compose up --build --detach --wait --wait-timeout 300 web
       - name: Check the web app and the proxied API
         run: |
           curl -fsS http://localhost:3000/ | grep -q 'id="root"'

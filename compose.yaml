@@ -23,7 +23,10 @@ services:
       STORAGE_DIR: /data/uploads
       DEMO_PASSWORD:
       DEMO_USERS_ENABLED:
-      AI_PROVIDER:
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_MODEL:
+      OLLAMA_TIMEOUT:
     volumes:
       - uploads:/data/uploads
     depends_on:
@@ -46,6 +49,28 @@ services:
       interval: 3s
       retries: 10
 
+  # Nothing depends on these two: the app works while the model downloads, and
+  # `docker compose up web` leaves them out.
+  ollama:
+    image: ollama/ollama:0.40.21
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      retries: 20
+
+  ollama-pull:
+    image: ollama/ollama:0.40.21
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen3.5:4b}"]
+    restart: on-failure:3
+    depends_on:
+      ollama:
+        condition: service_healthy
+
 volumes:
   db-data:
   uploads:
+  ollama-models:

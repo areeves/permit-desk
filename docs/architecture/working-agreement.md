@@ -30,11 +30,11 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: Ollama service in Compose and its adapter (M4)
+## Next slice: synthetic data set and scoring script (M4)
 
 Starting point, to be confirmed in the pull request:
 
-- Implement `DraftExtractor` and `CertificateExtractor` with Spring AI, selected by `AI_PROVIDER=ollama`, and validate structured output before returning it. See [AI integration](ai.md).
-- Add the Ollama service to Compose, make it the default there and keep a way to run without it. The CI smoke test should not download a model.
-- Put prompts in versioned files and fill in `AiCall` from the real call.
+- Add `evals/` with synthetic descriptions and certificate texts, each with expected values and planted defects. See [Testing and CI](testing-and-ci.md#ai-evaluation).
+- Add a script that runs them through the Ollama adapter and reports field accuracy and defects caught or missed. The CI gate is a later slice.
+- Use it to compare the 4B model with 2B. The Ollama adapter has only been tested against a stub server so far.
 - Check [open-questions.md](../roadmap/open-questions.md) before building.
