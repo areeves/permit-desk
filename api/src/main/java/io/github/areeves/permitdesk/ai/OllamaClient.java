@@ -37,15 +37,12 @@ class OllamaClient {
         try {
             response =
                     chat.prompt()
-                            .system(
-                                    system ->
-                                            system.text(
-                                                            new ClassPathResource(
-                                                                    "prompts/"
-                                                                            + promptVersion
-                                                                            + ".txt"))
-                                                    .param("city", city)
-                                                    .params(variables))
+                            .system(system ->
+                                    system.text(
+                                                    new ClassPathResource(
+                                                            "prompts/" + promptVersion + ".txt"))
+                                            .param("city", city)
+                                            .params(variables))
                             .user(untrustedText)
                             .call()
                             .responseEntity(
