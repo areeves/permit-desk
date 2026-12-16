@@ -9,3 +9,9 @@
 - If code and docs disagree, say so in the pull request and update one of them.
 - Before pushing, run the checks listed under "Develop" in `README.md`.
 - Process, conventions and what to do without a local Maven: `docs/architecture/working-agreement.md`.
+
+## Java readability
+
+- Prefer guard clauses and early returns to nested conditionals.
+- Extract a named method rather than nesting more than three levels.
+- If PMD flags cognitive complexity, refactor. Don't suppress it without asking me.
