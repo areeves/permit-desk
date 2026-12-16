@@ -13,6 +13,7 @@
 - Role access is by URL prefix, set in `SecurityConfig`: `/api/v1/applications/**` for applicants, `/api/v1/coordinator/**` for coordinators and `/api/v1/reviewer/**` for reviewers.
 - Other packages call a module's service, never its repository.
 - Request flags are `Boolean`, not `boolean`: Jackson 3 answers 400 for a missing primitive.
+- Model calls go through Spring AI's `ChatClient`, with the expected output declared as a record. Untrusted text is passed without template parameters.
 - Code is formatted by Spotless (google-java-format, AOSP style); CI fails on any difference.
 
 ## Frontend conventions

@@ -5,7 +5,9 @@ import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.api.OllamaApi;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -38,10 +40,17 @@ class OllamaAiConfig {
         var model =
                 OllamaChatModel.builder()
                         .ollamaApi(api)
+                        .options(
+                                OllamaChatOptions.builder()
+                                        .model(properties.model())
+                                        .temperature(0.0)
+                                        .numCtx(16_384)
+                                        .disableThinking()
+                                        .build())
                         .retryTemplate(
                                 new RetryTemplate(RetryPolicy.builder().maxRetries(0).build()))
                         .build();
-        return new OllamaClient(model, properties.model(), city.name());
+        return new OllamaClient(ChatClient.create(model), properties.model(), city.name());
     }
 
     @Bean
