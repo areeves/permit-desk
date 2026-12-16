@@ -54,16 +54,24 @@ class OllamaExtractorsTest {
                     var body =
                             JSON.writeValueAsString(
                                             java.util.Map.of(
-                                                    "model", "test-model",
-                                                    "created_at", "2030-01-01T00:00:00Z",
+                                                    "model",
+                                                    "test-model",
+                                                    "created_at",
+                                                    "2030-01-01T00:00:00Z",
                                                     "message",
-                                                            java.util.Map.of(
-                                                                    "role", "assistant",
-                                                                    "content", content),
-                                                    "done_reason", "stop",
-                                                    "done", true,
-                                                    "prompt_eval_count", 120,
-                                                    "eval_count", 45))
+                                                    java.util.Map.of(
+                                                            "role",
+                                                            "assistant",
+                                                            "content",
+                                                            content),
+                                                    "done_reason",
+                                                    "stop",
+                                                    "done",
+                                                    true,
+                                                    "prompt_eval_count",
+                                                    120,
+                                                    "eval_count",
+                                                    45))
                                     .getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().set("Content-Type", "application/json");
                     exchange.sendResponseHeaders(status, body.length);
@@ -146,7 +154,8 @@ class OllamaExtractorsTest {
                 """;
         var value = certificates.extract("River Runners, $1,000,000.50 from 2030-01-01").value();
         assertThat(value.insuredName().value()).isEqualTo("River Runners");
-        assertThat(value.coverageAmount().value()).isEqualByComparingTo(new BigDecimal("1000000.50"));
+        assertThat(value.coverageAmount().value())
+                .isEqualByComparingTo(new BigDecimal("1000000.50"));
         assertThat(value.validUntil()).isNull();
     }
 
@@ -157,13 +166,17 @@ class OllamaExtractorsTest {
                 "[]",
                 "{}",
                 """
-                {"insuredName": "bare", "coverageAmount": null, "validFrom": null, "validUntil": null}""",
+                {"insuredName": "bare", "coverageAmount": null, "validFrom": null, "validUntil": null}\
+                """,
                 """
-                {"insuredName": null, "coverageAmount": {"value": "lots"}, "validFrom": null, "validUntil": null}""",
+                {"insuredName": null, "coverageAmount": {"value": "lots"}, "validFrom": null, "validUntil": null}\
+                """,
                 """
-                {"insuredName": null, "coverageAmount": {"value": -1}, "validFrom": null, "validUntil": null}""",
+                {"insuredName": null, "coverageAmount": {"value": -1}, "validFrom": null, "validUntil": null}\
+                """,
                 """
-                {"insuredName": null, "coverageAmount": null, "validFrom": {"value": "soon"}, "validUntil": null}"""
+                {"insuredName": null, "coverageAmount": null, "validFrom": {"value": "soon"}, "validUntil": null}\
+                """
             })
     void refusesOutputThatDoesNotValidate(String output) {
         content = output;
@@ -197,6 +210,7 @@ class OllamaExtractorsTest {
 
     private static String emptyCertificate() {
         return """
-                {"insuredName": null, "coverageAmount": null, "validFrom": null, "validUntil": null}""";
+        {"insuredName": null, "coverageAmount": null, "validFrom": null, "validUntil": null}\
+        """;
     }
 }

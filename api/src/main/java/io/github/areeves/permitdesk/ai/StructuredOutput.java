@@ -30,28 +30,29 @@ final class StructuredOutput {
      */
     static Map<String, Object> schema(Map<String, Object> fields) {
         var properties = new LinkedHashMap<String, Object>();
-        fields.forEach(
-                (name, value) ->
-                        properties.put(
-                                name,
-                                Map.of(
-                                        "anyOf",
-                                        List.of(
-                                                Map.of("type", "null"),
-                                                Map.of(
-                                                        "type", "object",
-                                                        "properties",
-                                                                Map.of(
-                                                                        "value", value,
-                                                                        "source",
-                                                                                Map.of(
-                                                                                        "type",
-                                                                                        "string")),
-                                                        "required", List.of("value", "source"))))));
+        fields.forEach((name, value) ->
+                properties.put(
+                        name,
+                        Map.of(
+                                "anyOf",
+                                List.of(
+                                        Map.of("type", "null"),
+                                        Map.of(
+                                                "type", "object",
+                                                "properties",
+                                                        Map.of(
+                                                                "value",
+                                                                value,
+                                                                "source",
+                                                                Map.of("type", "string")),
+                                                "required", List.of("value", "source"))))));
         return Map.of(
-                "type", "object",
-                "properties", properties,
-                "required", List.copyOf(fields.keySet()));
+                "type",
+                "object",
+                "properties",
+                properties,
+                "required",
+                List.copyOf(fields.keySet()));
     }
 
     static StructuredOutput parse(String text, Map<String, Object> fields, String input) {
