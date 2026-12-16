@@ -30,10 +30,11 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: AI provider interface and fake adapter (M4)
+## Next slice: Ollama service in Compose and its adapter (M4)
 
 Starting point, to be confirmed in the pull request:
 
-- Define the provider interface in `api/.../ai/` and a fake adapter that needs no network or key. See [AI integration](ai.md).
-- AI suggests only; it never approves, rejects or issues anything (decision 0003).
+- Implement `DraftExtractor` and `CertificateExtractor` with Spring AI, selected by `AI_PROVIDER=ollama`, and validate structured output before returning it. See [AI integration](ai.md).
+- Add the Ollama service to Compose, make it the default there and keep a way to run without it. The CI smoke test should not download a model.
+- Put prompts in versioned files and fill in `AiCall` from the real call.
 - Check [open-questions.md](../roadmap/open-questions.md) before building.
