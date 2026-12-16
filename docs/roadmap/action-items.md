@@ -31,7 +31,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 
 ## M4: AI assistance
 
-- [ ] Provider interface and fake adapter
+- [x] Provider interface and fake adapter
 - [ ] Ollama service in Compose and its adapter
 - [ ] Synthetic data set and scoring script
 - [ ] Draft from description (APP-2, AI-1)

@@ -1,4 +1,6 @@
 app:
+  ai:
+    provider: ${AI_PROVIDER:fake}
   city:
     name: ${CITY_NAME:Urithiru}
   storage:
