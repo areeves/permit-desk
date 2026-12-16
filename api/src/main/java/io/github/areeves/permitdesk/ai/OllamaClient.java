@@ -1,18 +1,12 @@
 package io.github.areeves.permitdesk.ai;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
-import org.springframework.ai.chat.messages.SystemMessage;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ResponseEntity;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.core.io.ClassPathResource;
+import tools.jackson.core.JacksonException;
 
 /** One structured-output call to Ollama, with what is recorded about it. */
 class OllamaClient {
@@ -20,57 +14,53 @@ class OllamaClient {
     /** Ollama silently drops what does not fit in the context window, so refuse it first. */
     static final int MAX_INPUT_CHARS = 20_000;
 
-    private final ChatModel chatModel;
+    private final ChatClient chat;
     private final String model;
     private final String city;
 
-    OllamaClient(ChatModel chatModel, String model, String city) {
-        this.chatModel = chatModel;
+    OllamaClient(ChatClient chat, String model, String city) {
+        this.chat = chat;
         this.model = model;
         this.city = city;
     }
 
-    AiResult<StructuredOutput> call(
+    <T> AiResult<T> call(
             String promptVersion,
-            Map<String, String> variables,
+            Map<String, Object> variables,
             String untrustedText,
-            Map<String, Object> fields) {
+            Class<T> type) {
         if (untrustedText.length() > MAX_INPUT_CHARS) {
             throw new AiProviderException("Text is too long for the local model", null);
         }
-        String system = load(promptVersion).replace("{city}", city);
-        for (var variable : variables.entrySet()) {
-            system = system.replace("{" + variable.getKey() + "}", variable.getValue());
-        }
-        var options =
-                OllamaChatOptions.builder()
-                        .model(model)
-                        .format(StructuredOutput.schema(fields))
-                        .temperature(0.0)
-                        .numCtx(16_384)
-                        .disableThinking()
-                        .build();
-        var prompt =
-                new Prompt(
-                        List.of(new SystemMessage(system), new UserMessage(untrustedText)),
-                        options);
-
         long start = System.nanoTime();
-        ChatResponse response;
+        ResponseEntity<ChatResponse, T> response;
         try {
-            response = chatModel.call(prompt);
+            response =
+                    chat.prompt()
+                            .system(system ->
+                                    system.text(
+                                                    new ClassPathResource(
+                                                            "prompts/" + promptVersion + ".txt"))
+                                            .param("city", city)
+                                            .params(variables))
+                            .user(untrustedText)
+                            .call()
+                            .responseEntity(
+                                    new StrictOutputConverter<>(type),
+                                    spec -> spec.useProviderStructuredOutput());
+        } catch (JacksonException e) {
+            throw new AiProviderException("Ollama output did not validate", e);
         } catch (RuntimeException e) {
             throw new AiProviderException("The call to Ollama failed", e);
         }
         var latency = Duration.ofNanos(System.nanoTime() - start);
 
-        var result = response.getResult();
-        if (result == null || result.getOutput().getText() == null) {
-            throw new AiProviderException("Ollama returned no output", null);
+        if (response.entity() == null || response.response() == null) {
+            throw new AiProviderException("Ollama output did not validate: empty", null);
         }
-        var usage = response.getMetadata().getUsage();
+        var usage = response.response().getMetadata().getUsage();
         return new AiResult<>(
-                StructuredOutput.parse(result.getOutput().getText(), fields, untrustedText),
+                response.entity(),
                 new AiCall(
                         model,
                         promptVersion,
@@ -81,14 +71,5 @@ class OllamaClient {
 
     private static int count(Integer tokens) {
         return tokens == null ? 0 : tokens;
-    }
-
-    private static String load(String promptVersion) {
-        var file = new ClassPathResource("prompts/" + promptVersion + ".txt");
-        try {
-            return file.getContentAsString(StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }
