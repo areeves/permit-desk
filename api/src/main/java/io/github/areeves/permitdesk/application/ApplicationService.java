@@ -114,6 +114,26 @@ public class ApplicationService {
                 .toList();
     }
 
+    /** Approved applications that are waiting for a permit, soonest event first. */
+    @Transactional(readOnly = true)
+    public List<ApplicationView> approved() {
+        return applications
+                .findByStatusOrderByEventStartAscIdAsc(ApplicationStatus.APPROVED)
+                .stream()
+                .map(ApplicationView::from)
+                .toList();
+    }
+
+    /** Issues the permit for an approved application on behalf of staff. */
+    @Transactional
+    public ApplicationView issuePermit(String actorEmail, long id) {
+        User actor = users.requireByEmail(actorEmail);
+        Application application = visibleToStaff(id);
+        requireMove(application, ApplicationStatus.ISSUED);
+        return move(
+                application, actor, ApplicationStatus.ISSUED, HistoryAction.PERMIT_ISSUED, null);
+    }
+
     /** The history of any application that has left draft. */
     @Transactional(readOnly = true)
     public List<HistoryView> historyForStaff(long id) {

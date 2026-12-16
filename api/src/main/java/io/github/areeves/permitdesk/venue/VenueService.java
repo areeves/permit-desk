@@ -24,4 +24,13 @@ public class VenueService {
     public Optional<Venue> find(long id) {
         return venues.findById(id);
     }
+
+    /**
+     * Holds a venue until the caller's transaction ends. Take it before checking who else holds the
+     * venue, so two people cannot each act on a check that the other is about to change.
+     */
+    @Transactional
+    public void lock(long id) {
+        venues.findForUpdate(id);
+    }
 }

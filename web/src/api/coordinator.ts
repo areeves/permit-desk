@@ -1,5 +1,5 @@
 import { apiRequest } from './http';
-import type { Application, Status } from './applications';
+import type { Application, HistoryEntry, Status } from './applications';
 
 export interface QueueItem {
   id: number;
@@ -48,3 +48,8 @@ export const getRoutingDetail = (id: string | number) =>
   apiRequest<RoutingDetail>('GET', `${base}/${id}`);
 export const confirmRouting = (id: number, departments: string[]) =>
   apiRequest<RoutingDetail>('PUT', `${base}/${id}/routing`, { departments });
+export const listApproved = () => apiRequest<QueueItem[]>('GET', `${base}/approved`);
+export const issuePermit = (id: number) =>
+  apiRequest<RoutingDetail>('POST', `${base}/${id}/permit`);
+export const listHistory = (id: number) =>
+  apiRequest<HistoryEntry[]>('GET', `${base}/${id}/history`);

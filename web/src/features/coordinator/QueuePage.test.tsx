@@ -13,8 +13,11 @@ const item = {
   expectedAttendance: 800,
 };
 
-function renderQueue(items: object[]) {
-  stubApi({ 'GET /api/v1/coordinator/applications': () => Response.json(items) });
+function renderQueue(items: object[], approved: object[] = []) {
+  stubApi({
+    'GET /api/v1/coordinator/applications': () => Response.json(items),
+    'GET /api/v1/coordinator/applications/approved': () => Response.json(approved),
+  });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -35,4 +38,23 @@ test('marks applications that clash with another, in words', async () => {
   expect(await screen.findByText('Clashes with 2 other applications')).toBeInTheDocument();
   expect(screen.getByText('Clashes with 1 other application')).toBeInTheDocument();
   expect(screen.getAllByText(/Clashes with/)).toHaveLength(2);
+});
+
+test('lists approved applications separately, ready for a permit', async () => {
+  renderQueue([], [{ ...item, id: 9, eventName: 'Approved Fair' }]);
+
+  expect(
+    await screen.findByRole('table', { name: 'Approved applications waiting for a permit' }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Approved Fair' })).toHaveAttribute(
+    'href',
+    '/applications/9',
+  );
+  expect(screen.getByText('Nothing is waiting for routing.')).toBeInTheDocument();
+});
+
+test('says when no approved application is waiting', async () => {
+  renderQueue([item]);
+
+  expect(await screen.findByText('No approved application is waiting.')).toBeInTheDocument();
 });

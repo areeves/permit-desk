@@ -15,6 +15,7 @@ const verbs: Record<HistoryEntry['action'], string> = {
   REVIEW_REJECTED: 'Rejected',
   CHANGES_REQUESTED: 'Changes requested',
   RESUBMITTED: 'Resubmitted',
+  PERMIT_ISSUED: 'Permit issued',
 };
 
 /** The applicant's view of the history of one of their applications. */
@@ -24,10 +25,17 @@ export default function HistoryList({ id, version }: { id: number; version: numb
   return <HistoryEntries entries={history.data ?? []} />;
 }
 
-export function HistoryEntries({ entries }: { entries: HistoryEntry[] }) {
+export function HistoryEntries({
+  entries,
+  headingLevel = 'h2',
+}: {
+  entries: HistoryEntry[];
+  /** The page's outline decides which level fits. */
+  headingLevel?: 'h2' | 'h3';
+}) {
   return (
     <section aria-labelledby="history-heading">
-      <Typography id="history-heading" component="h2" variant="h6">
+      <Typography id="history-heading" component={headingLevel} variant="h6">
         History
       </Typography>
       <List dense>
