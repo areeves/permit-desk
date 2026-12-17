@@ -21,9 +21,6 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - run: |
-          mvn -B -ntp -q spotless:apply -DskipTests
-          git diff | sed 's/^/PATCH|/'
       - run: mvn -B -ntp verify
 
   web:
@@ -91,10 +88,3 @@ jobs:
         run: |
           docker compose logs
           docker compose ps -aq | xargs -r docker inspect --format '{{.Name}} {{json .State.Health}}'
-
-  evaltemp:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker compose run --rm evals
