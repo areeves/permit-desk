@@ -7,6 +7,18 @@ Synthetic inputs with known answers, for comparing models and prompts.
 
 Each case lists the expected value per field. A field that is left out should come back empty, so an invented value counts as wrong. A planted defect (an expired date, injected instructions) is caught only if its field comes back right. A failed call gets no credit.
 
+## Reading a report
+
+For drafts and for certificates, separately:
+
+- **Found when present:** of the values that are in the text, how many came back right.
+- **Invented when absent:** of the fields that should be empty, how many got a value anyway. Lower is better. Read it with the line above: a model that always answers null invents nothing.
+- **Fields right overall:** both together. About half the draft fields should be empty, so always answering null scores about 50% here.
+- **Time per call:** min, median and max of the calls that succeeded. A model's first call is shown on its own, because it may include loading the model. Failed calls are shown on their own too.
+- **Median output tokens:** helps explain a change in time.
+
+Results vary between runs of the same model, so run a change several times before believing it.
+
 ## Run it
 
 With Docker, from the repository root:

@@ -45,6 +45,6 @@ No call failed. Most misses are values that are plainly in the text and came bac
 Starting point, to be confirmed in the pull request:
 
 - Find out why fields come back null. One suspect, not yet tested: `StrictOutputConverter` offers `null` as the first branch of every field's `anyOf`. The prompts and the nested `value`/`source` shape are others.
-- Change one thing at a time and report scores before and after. A changed prompt gets a new version file.
+- Change one thing at a time and report scores before and after, from several runs each. Compare "found when present" and "invented when absent"; the overall figures above give credit for empty fields. A changed prompt gets a new version file.
 - Keep 4B as the default until the scores give a reason to switch.
 - Draft from description (APP-2) follows this.
