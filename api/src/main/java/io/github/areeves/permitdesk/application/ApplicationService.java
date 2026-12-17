@@ -29,6 +29,7 @@ public class ApplicationService {
     private final VenueService venues;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final List<SubmissionBlocker> blockers;
 
     ApplicationService(
             ApplicationRepository applications,
@@ -37,7 +38,9 @@ public class ApplicationService {
             UserService users,
             VenueService venues,
             ApplicationEventPublisher events,
-            Clock clock) {
+            Clock clock,
+            List<SubmissionBlocker> blockers) {
+        this.blockers = blockers;
         this.applications = applications;
         this.history = history;
         this.attachments = attachments;
@@ -179,6 +182,19 @@ public class ApplicationService {
                 comment);
     }
 
+    /** One of the applicant's own applications, for other modules that act on their behalf. */
+    @Transactional(readOnly = true)
+    public ApplicationView findOwned(String email, long id) {
+        return ApplicationView.from(owned(email, id));
+    }
+
+    /** Reads an application for background work, which has no signed-in user to check. */
+    @Transactional
+    public ApplicationView lockForBackgroundWork(long id) {
+        return ApplicationView.from(
+                applications.findForUpdate(id).orElseThrow(ApplicationService::notFound));
+    }
+
     @Transactional(readOnly = true)
     ApplicationView get(String email, long id) {
         return ApplicationView.from(owned(email, id));
@@ -211,6 +227,9 @@ public class ApplicationService {
         requireMove(application, next);
         Map<String, String> problems = new LinkedHashMap<>(SubmissionCheck.problems(application));
         problems.putAll(AttachmentRequirements.missing(application, uploadedKinds(id)));
+        for (SubmissionBlocker blocker : blockers) {
+            problems.putAll(blocker.problems(id));
+        }
         if (!problems.isEmpty()) {
             throw new ApplicationIncompleteException(problems);
         }

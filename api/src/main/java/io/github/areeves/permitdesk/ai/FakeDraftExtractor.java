@@ -3,12 +3,13 @@ package io.github.areeves.permitdesk.ai;
 import io.github.areeves.permitdesk.application.EventType;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /** Always suggests the same street fair, whatever the description says. */
 class FakeDraftExtractor implements DraftExtractor {
 
     @Override
-    public AiResult<DraftSuggestion> extract(String description) {
+    public AiResult<DraftSuggestion> extract(String description, ZoneId zone) {
         var suggestion =
                 new DraftSuggestion(
                         canned("Harvest Street Fair"),
