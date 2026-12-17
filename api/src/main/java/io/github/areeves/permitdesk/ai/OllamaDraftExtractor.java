@@ -1,5 +1,6 @@
 package io.github.areeves.permitdesk.ai;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.github.areeves.permitdesk.application.EventType;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -7,9 +8,26 @@ import java.util.Map;
 
 class OllamaDraftExtractor implements DraftExtractor {
 
-    static final String PROMPT_VERSION = "draft-v1";
+    static final String PROMPT_VERSION = "draft-v2";
 
-    /** The shape the model is asked for. Spring AI builds the JSON schema from it. */
+    /**
+     * The shape the model is asked for. Spring AI builds the JSON schema from it, and the model
+     * answers in schema order. The order matters: a small model that starts with fields which are
+     * usually null tends to answer null for all of them, so the likeliest fields come first.
+     */
+    @JsonPropertyOrder({
+        "eventName",
+        "eventType",
+        "venueName",
+        "eventDate",
+        "expectedAttendance",
+        "roadClosure",
+        "alcohol",
+        "foodVendors",
+        "amplifiedSound",
+        "tents",
+        "openFlame"
+    })
     record Output(
             Field<String> eventName,
             Field<EventType> eventType,

@@ -26,6 +26,7 @@ A public model can be added later as another adapter.
 - A failure or timeout never blocks submitting or reviewing.
 - Record model, prompt version, latency and token use for each call.
 - Keep prompts in versioned files.
+- Ollama uses the schema to constrain the output and does not show it to the model, so the prompt names and describes each field. The model answers in schema order, so output records declare their order, likeliest fields first.
 
 ## Safety
 

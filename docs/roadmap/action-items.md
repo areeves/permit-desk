@@ -34,7 +34,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [x] Provider interface and fake adapter
 - [x] Ollama service in Compose and its adapter
 - [x] Synthetic data set and scoring script
-- [ ] Fix empty answers from the local model, measured with the scoring script
+- [x] Fix empty answers from the local model, measured with the scoring script
 - [ ] Draft from description (APP-2, AI-1)
 - [ ] Certificate check (AI-2)
 - [ ] Store suggested and accepted values
