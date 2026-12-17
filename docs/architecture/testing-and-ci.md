@@ -13,7 +13,7 @@ Automated accessibility checks catch only some problems, so main screens also ge
 
 ## AI evaluation
 
-`evals/` holds synthetic descriptions and certificates, each with expected values and planted defects. A script scores field accuracy and defects caught or missed.
+`evals/` holds synthetic descriptions and certificates, each with expected values and planted defects. A script scores field accuracy and defects caught or missed; see [evals/README.md](../../evals/README.md). The baseline and the CI run described below are not built yet.
 
 - Runs when prompts, models or extraction code change, and on demand.
 - Fails if scores drop below a recorded baseline.

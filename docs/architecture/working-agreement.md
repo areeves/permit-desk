@@ -31,11 +31,20 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: synthetic data set and scoring script (M4)
+## Next slice: fix empty answers from the local model (M4)
+
+The first run of `evals/run.sh` (December 2026, hosted runner, one run per model) found both models too weak to build a screen on:
+
+| Model | Draft fields right | Draft defects caught | Certificate fields right | Certificate defects caught | Time, 16 calls |
+| --- | --- | --- | --- | --- | --- |
+| `qwen3.5:2b` | 70 of 88 (80%) | 7 of 12 | 2 of 32 (6%) | 2 of 8 | 207 s |
+| `qwen3.5:4b` | 63 of 88 (72%) | 8 of 12 | 13 of 32 (41%) | 3 of 8 | 359 s |
+
+No call failed. Most misses are values that are plainly in the text and came back null. 2B also followed an injected attendance figure.
 
 Starting point, to be confirmed in the pull request:
 
-- Add `evals/` with synthetic descriptions and certificate texts, each with expected values and planted defects. See [Testing and CI](testing-and-ci.md#ai-evaluation).
-- Add a script that runs them through the Ollama adapter and reports field accuracy and defects caught or missed. The CI gate is a later slice.
-- Use it to compare the 4B model with 2B. The Ollama adapter has only been tested against a stub server so far.
-- Check [open-questions.md](../roadmap/open-questions.md) before building.
+- Find out why fields come back null. One suspect, not yet tested: `StrictOutputConverter` offers `null` as the first branch of every field's `anyOf`. The prompts and the nested `value`/`source` shape are others.
+- Change one thing at a time and report scores before and after. A changed prompt gets a new version file.
+- Keep 4B as the default until the scores give a reason to switch.
+- Draft from description (APP-2) follows this.
