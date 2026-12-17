@@ -70,7 +70,27 @@ services:
       ollama:
         condition: service_healthy
 
+  # Scores the local models against evals/. Run with `docker compose run --rm evals`.
+  evals:
+    image: maven:3.9-eclipse-temurin-25
+    profiles: [evals]
+    entrypoint: ["/bin/sh", "/src/evals/container.sh"]
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      EVAL_MODELS:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./api:/src/api:ro
+      - ./evals:/src/evals:ro
+      - ./evals/reports:/reports
+      - maven-cache:/root/.m2
+    depends_on:
+      ollama:
+        condition: service_healthy
+
 volumes:
   db-data:
   uploads:
   ollama-models:
+  maven-cache:
