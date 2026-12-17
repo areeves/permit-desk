@@ -21,6 +21,9 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      - run: |
+          mvn -B -ntp -q spotless:apply -DskipTests
+          git diff | sed 's/^/PATCH|/'
       - run: mvn -B -ntp verify
 
   web:
@@ -40,6 +43,23 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  evaltemp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - run: |
+          docker run -d --name ollama -p 11434:11434 ollama/ollama:0.40.21
+          sleep 5
+          docker exec ollama ollama pull qwen3.5:2b
+          docker exec ollama ollama pull qwen3.5:4b
+          evals/run.sh qwen3.5:2b qwen3.5:4b
 
   smoke:
     runs-on: ubuntu-latest
