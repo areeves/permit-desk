@@ -61,7 +61,8 @@ record SuggestedForm(
         return fields;
     }
 
-    private static void add(List<String> fields, String name, Extracted<?> suggested, Object saved) {
+    private static void add(
+            List<String> fields, String name, Extracted<?> suggested, Object saved) {
         if (suggested != null && !Objects.equals(suggested.value(), saved)) {
             fields.add(name);
         }

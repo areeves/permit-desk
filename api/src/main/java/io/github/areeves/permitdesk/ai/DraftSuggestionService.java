@@ -4,16 +4,13 @@ import io.github.areeves.permitdesk.ai.DraftSuggestionJob.Status;
 import io.github.areeves.permitdesk.application.ApplicationService;
 import io.github.areeves.permitdesk.application.ApplicationStatus;
 import io.github.areeves.permitdesk.application.ApplicationView;
-import io.github.areeves.permitdesk.application.SubmissionBlocker;
 import io.github.areeves.permitdesk.venue.VenueService;
 import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,20 +20,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Requests for suggestions on an applicant's draft, and which of them still need checking. */
 @Service
-class DraftSuggestionService implements SubmissionBlocker {
-
-    private static final Map<String, String> NAMES =
-            Map.of(
-                    "eventName", "event name",
-                    "eventType", "type of event",
-                    "venueId", "venue",
-                    "expectedAttendance", "expected attendance",
-                    "roadClosure", "answer for closing a road",
-                    "alcohol", "answer for serving alcohol",
-                    "foodVendors", "answer for food vendors",
-                    "amplifiedSound", "answer for amplified sound",
-                    "tents", "answer for tents or canopies",
-                    "openFlame", "answer for open flame");
+class DraftSuggestionService {
 
     private final DraftSuggestionRepository jobs;
     private final ApplicationService applications;
@@ -113,20 +97,6 @@ class DraftSuggestionService implements SubmissionBlocker {
     @Transactional
     void fail(long jobId) {
         jobs.findForUpdate(jobId).ifPresent(DraftSuggestionJob::fail);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Map<String, String> problems(long applicationId) {
-        Map<String, String> problems = new LinkedHashMap<>();
-        List<String> unchecked =
-                jobs.findByApplicationId(applicationId)
-                        .map(DraftSuggestionJob::getUnchecked)
-                        .orElseGet(List::of);
-        for (String field : unchecked) {
-            problems.put("suggestions." + field, "Check the suggested " + NAMES.get(field) + ".");
-        }
-        return problems;
     }
 
     /** Makes way for a new request. Unchecked values may already be saved, so they come first. */

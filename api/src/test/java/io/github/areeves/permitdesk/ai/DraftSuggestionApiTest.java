@@ -69,7 +69,9 @@ class DraftSuggestionApiTest {
 
     @Test
     void aRequestIsPendingUntilTheWorkerRuns() throws Exception {
-        ask("UTC").andExpect(status().isAccepted()).andExpect(jsonPath("$.status").value("PENDING"));
+        ask("UTC")
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("PENDING"));
         modelSuggests();
 
         worker.runNext();
