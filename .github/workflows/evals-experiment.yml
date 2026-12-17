@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [baseline, null-last, prompt-v2]
+        variant: [ordered, ordered-value-first]
         model: ["qwen3.5:2b", "qwen3.5:4b"]
         run: [1, 2, 3]
     steps:
@@ -46,10 +46,29 @@ jobs:
               sed -i 's/"draft-v1"/"draft-v2"/' $dir/OllamaDraftExtractor.java
               sed -i 's/"certificate-v1"/"certificate-v2"/' $dir/OllamaCertificateExtractor.java
               ;;
+            ordered|ordered-value-first)
+              sed -i 's/"draft-v1"/"draft-v2"/' $dir/OllamaDraftExtractor.java
+              sed -i 's/"certificate-v1"/"certificate-v2"/' $dir/OllamaCertificateExtractor.java
+              python3 - "$dir" "$VARIANT" <<'PY'
+          import sys
+          d, variant = sys.argv[1], sys.argv[2]
+          def annotate(name, before, names):
+              path = f'{d}/{name}.java'
+              text = open(path).read()
+              assert before in text
+              order = ', '.join(f'"{n}"' for n in names.split())
+              ann = '@com.fasterxml.jackson.annotation.JsonPropertyOrder({' + order + '}) '
+              open(path, 'w').write(text.replace(before, ann + before))
+          annotate('OllamaDraftExtractor', 'record Output(', 'eventName eventType venueName eventDate expectedAttendance roadClosure alcohol foodVendors amplifiedSound tents openFlame')
+          annotate('OllamaCertificateExtractor', 'record Output(', 'insuredName coverageAmount validFrom validUntil')
+          if variant == 'ordered-value-first':
+              annotate('Field', 'record Field<T>', 'value source')
+          PY
+              ;;
           esac
           git diff
       - name: Show the request that is sent to Ollama
-        if: matrix.variant == 'baseline' && matrix.run == 1 && matrix.model == 'qwen3.5:2b'
+        if: matrix.run == 1 && matrix.model == 'qwen3.5:2b'
         run: |
           test=api/src/test/java/io/github/areeves/permitdesk/ai/OllamaExtractorsTest.java
           sed -i 's|request = JSON.readTree(exchange.getRequestBody().readAllBytes());|&System.out.println("REQUEST " + request);|' $test
