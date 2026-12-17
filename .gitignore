@@ -25,3 +25,7 @@ uploads/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Evaluation reports
+evals/reports/*
+!evals/reports/.gitkeep
