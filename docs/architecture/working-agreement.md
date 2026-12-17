@@ -31,20 +31,17 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: fix empty answers from the local model (M4)
+## Next slice: draft from description (APP-2, AI-1)
 
-The first run of `evals/run.sh` (December 2026, hosted runner, one run per model) found both models too weak to build a screen on:
+The local model is now good enough to build the screen on. `qwen3.5:4b`, three runs on hosted runners, December 2026:
 
-| Model | Draft fields right | Draft defects caught | Certificate fields right | Certificate defects caught | Time, 16 calls |
-| --- | --- | --- | --- | --- | --- |
-| `qwen3.5:2b` | 70 of 88 (80%) | 7 of 12 | 2 of 32 (6%) | 2 of 8 | 207 s |
-| `qwen3.5:4b` | 63 of 88 (72%) | 8 of 12 | 13 of 32 (41%) | 3 of 8 | 359 s |
+- Drafts: 28 to 31 of 42 values found when present, none invented, median 25 to 40 s per call.
+- Certificates: 30 of 30 values found, none invented, median 20 to 29 s per call.
 
-No call failed. Most misses are values that are plainly in the text and came back null. 2B also followed an injected attendance figure.
+Keep 4B as the default. With the same change, 2B invents 8 to 13 of the 46 draft fields that should be empty.
 
-Starting point, to be confirmed in the pull request:
+For the screen:
 
-- Find out why fields come back null. One suspect, not yet tested: `StrictOutputConverter` offers `null` as the first branch of every field's `anyOf`. The prompts and the nested `value`/`source` shape are others.
-- Change one thing at a time and report scores before and after, from several runs each. Compare "found when present" and "invented when absent"; the overall figures above give credit for empty fields. A changed prompt gets a new version file.
-- Keep 4B as the default until the scores give a reason to switch.
-- Draft from description (APP-2) follows this.
+- A call takes tens of seconds on a CPU, so it runs in the background and the page announces pending, done and failed.
+- Suggestions are often incomplete, sometimes entirely (the prompt-injection case came back all empty), so "nothing found" needs a clear state and the manual path stays.
+- Misses that remain: leading "The" in names, street fair read as festival, and dates left empty or resolved wrongly. A person has to check every value.

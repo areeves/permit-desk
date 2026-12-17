@@ -120,7 +120,7 @@ class OllamaExtractorsTest {
         assertThat(value.expectedAttendance().value()).isEqualTo(300);
         assertThat(value.alcohol().value()).isFalse();
         assertThat(result.call().model()).isEqualTo("test-model");
-        assertThat(result.call().promptVersion()).isEqualTo("draft-v1");
+        assertThat(result.call().promptVersion()).isEqualTo("draft-v2");
         assertThat(result.call().latency()).isPositive();
         assertThat(result.call().inputTokens()).isEqualTo(120);
         assertThat(result.call().outputTokens()).isEqualTo(45);
@@ -146,6 +146,43 @@ class OllamaExtractorsTest {
         assertThat(request.get("options").get("num_ctx").intValue()).isEqualTo(16_384);
         assertThat(request.get("think").booleanValue()).isFalse();
         assertThat(request.has("tools") && !request.get("tools").isEmpty()).isFalse();
+    }
+
+    /** The model answers in schema order, and alphabetical order makes it return mostly nulls. */
+    @Test
+    void asksForDraftFieldsInDeclaredOrder() {
+        content =
+                """
+                {"eventName": null, "eventType": null, "venueName": null, "eventDate": null,
+                 "expectedAttendance": null, "roadClosure": null, "alcohol": null,
+                 "foodVendors": null, "amplifiedSound": null, "tents": null, "openFlame": null}
+                """;
+        drafts.extract("text");
+
+        var names = request.get("format").get("properties").propertyNames();
+        assertThat(names)
+                .containsExactly(
+                        "eventName",
+                        "eventType",
+                        "venueName",
+                        "eventDate",
+                        "expectedAttendance",
+                        "roadClosure",
+                        "alcohol",
+                        "foodVendors",
+                        "amplifiedSound",
+                        "tents",
+                        "openFlame");
+    }
+
+    @Test
+    void asksForCertificateFieldsInDeclaredOrder() {
+        content = emptyCertificate();
+        certificates.extract("text");
+
+        var names = request.get("format").get("properties").propertyNames();
+        assertThat(names)
+                .containsExactly("insuredName", "coverageAmount", "validFrom", "validUntil");
     }
 
     @Test

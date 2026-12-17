@@ -1,14 +1,19 @@
 package io.github.areeves.permitdesk.ai;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 
 class OllamaCertificateExtractor implements CertificateExtractor {
 
-    static final String PROMPT_VERSION = "certificate-v1";
+    static final String PROMPT_VERSION = "certificate-v2";
 
-    /** The shape the model is asked for. Spring AI builds the JSON schema from it. */
+    /**
+     * The shape the model is asked for. Spring AI builds the JSON schema from it, and the model
+     * answers in schema order, so the field most likely to be present comes first.
+     */
+    @JsonPropertyOrder({"insuredName", "coverageAmount", "validFrom", "validUntil"})
     record Output(
             Field<String> insuredName,
             Field<BigDecimal> coverageAmount,
