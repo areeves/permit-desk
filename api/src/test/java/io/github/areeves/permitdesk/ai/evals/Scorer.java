@@ -13,6 +13,10 @@ class Scorer {
 
     private int fields;
     private int correct;
+    private int present;
+    private int found;
+    private int absent;
+    private int invented;
     private int defects;
     private int caught;
     private int calls;
@@ -27,6 +31,7 @@ class Scorer {
             fields++;
             Object expected = test.expected().get(field.getName());
             Object actual = read(field, result);
+            count(expected, actual);
             if (matches(expected, actual)) {
                 correct++;
                 continue;
@@ -47,8 +52,35 @@ class Scorer {
         calls++;
         failures++;
         fields += type.getRecordComponents().length;
+        present += test.expected().size();
         defects += test.defects().size();
         misses.add(test.id() + ": call failed (" + e.getMessage() + ")");
+    }
+
+    private void count(Object expected, Object actual) {
+        if (expected == null) {
+            absent++;
+            invented += actual == null ? 0 : 1;
+            return;
+        }
+        present++;
+        found += matches(expected, actual) ? 1 : 0;
+    }
+
+    int present() {
+        return present;
+    }
+
+    int found() {
+        return found;
+    }
+
+    int absent() {
+        return absent;
+    }
+
+    int invented() {
+        return invented;
     }
 
     int correct() {
@@ -69,7 +101,9 @@ class Scorer {
 
     String report(String title) {
         var out = new StringBuilder(title).append('\n');
-        out.append(line("Fields right", correct, fields));
+        out.append(line("Found when present", found, present));
+        out.append(line("Invented when absent", invented, absent));
+        out.append(line("Fields right overall", correct, fields));
         out.append(line("Defects caught", caught, defects));
         out.append("- Failed calls: ").append(failures).append(" of ").append(calls).append('\n');
         for (String miss : misses) {

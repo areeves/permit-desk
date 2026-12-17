@@ -42,11 +42,23 @@ class ScorerTest {
     }
 
     @Test
+    void valuesFoundAndValuesInventedAreCountedSeparately() {
+        scorer.score(test, details("Someone Else", "50000", LocalDate.of(2030, 1, 1)));
+
+        assertThat(scorer.present()).isEqualTo(2);
+        assertThat(scorer.found()).isEqualTo(1);
+        assertThat(scorer.absent()).isEqualTo(2);
+        assertThat(scorer.invented()).isEqualTo(1);
+    }
+
+    @Test
     void aFailedCallGetsNoCreditForEmptyFields() {
         scorer.failed(test, CertificateDetails.class, new RuntimeException("timed out"));
 
         assertThat(scorer.fields()).isEqualTo(4);
         assertThat(scorer.correct()).isZero();
+        assertThat(scorer.present()).isEqualTo(2);
+        assertThat(scorer.absent()).isZero();
         assertThat(scorer.defects()).isEqualTo(1);
     }
 
