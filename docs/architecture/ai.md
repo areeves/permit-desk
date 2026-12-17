@@ -22,7 +22,7 @@ A public model can be added later as another adapter.
 ## Handling
 
 - Ask for structured output and validate it against a schema before use.
-- Run attachment checks as background jobs; the UI shows pending, done or failed.
+- Run model calls as background jobs; the UI shows pending, done or failed. Draft suggestions are rows in `draft_suggestion`, picked up one at a time by a scheduled worker in the API, so a job interrupted by a restart runs again. The description is deleted when the job finishes.
 - A failure or timeout never blocks submitting or reviewing.
 - Record model, prompt version, latency and token use for each call.
 - Keep prompts in versioned files.

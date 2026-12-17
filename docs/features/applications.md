@@ -32,6 +32,7 @@ The server decides this from the saved details, so the form refreshes the list a
 - Only a draft can be edited. Saving sends the `version` that was last read, and a stale version is refused so two tabs cannot overwrite each other.
 - Submitting needs: event name, type, venue, organizer name and email, expected attendance of at least 1, and all four times in order (setup, event start, event end, teardown). The reply names every problem at once.
 - An application can be withdrawn at any stage before it is rejected or issued.
+- Submitting also needs every suggested value to be checked, and the reply lists each unchecked field (`suggestions.<field>`). A request that is still running, or that failed, does not stop a submission.
 - Applicants only ever see their own applications.
 - Times are stored in UTC and shown in the browser's time zone.
 - Documents: PDF, PNG or JPEG, up to 10 MB each, one per kind (uploading again replaces it). The type is read from the file's first bytes, not from its name. Uploaded names are cleaned for display and never used on disk.

@@ -15,7 +15,9 @@ For AI-1, relative dates such as "tomorrow" resolve in the applicant's time zone
 
 ## Rules
 
-- Suggestions are visibly marked until a person accepts or edits them.
+- Suggestions are visibly marked until a person accepts or edits them. An application cannot be submitted while any are unchecked.
+- A suggestion only fills a field that is empty. A field with a value keeps it, and the suggestion is offered next to it.
+- A suggested date is shown by the time fields and fills in none of them.
 - Each extracted value shows where it came from when possible.
 - Every feature has a manual path.
 - The app runs without an API key, using a local model or canned responses.

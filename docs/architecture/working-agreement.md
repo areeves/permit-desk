@@ -31,17 +31,13 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: draft from description (APP-2, AI-1)
+## Next slice: certificate check (AI-2)
 
-The local model is now good enough to build the screen on. `qwen3.5:4b`, three runs on hosted runners, December 2026:
+Read the uploaded certificate of insurance and flag one that expires before teardown ends, names a different organizer or has less than the required coverage. The model extracts the values; Java compares them.
 
-- Drafts: 28 to 31 of 42 values found when present, none invented, median 25 to 40 s per call.
-- Certificates: 30 of 30 values found, none invented, median 20 to 29 s per call.
+- Follow the draft suggestions for the background work: a table that is also the job queue, a scheduled worker, and a page that announces pending, done and failed.
+- Text comes from the PDF with Apache PDFBox. Scanned PDFs, PNGs and JPEGs have no text yet, so they need a clear "could not read this" state.
+- `qwen3.5:4b` on hosted runners, December 2026: 30 of 30 values found, none invented, median 20 to 29 s per call.
+- Undecided, so ask before building: the required coverage amount, who sees the flags, and whether a flag can stop a submission.
 
-Keep 4B as the default. With the same change, 2B invents 8 to 13 of the 46 draft fields that should be empty.
-
-For the screen:
-
-- A call takes tens of seconds on a CPU, so it runs in the background and the page announces pending, done and failed.
-- Suggestions are often incomplete, sometimes entirely (the prompt-injection case came back all empty), so "nothing found" needs a clear state and the manual path stays.
-- Misses that remain: leading "The" in names, street fair read as festival, and dates left empty or resolved wrongly. A person has to check every value.
+After that, "store suggested and accepted values". `draft_suggestion` holds only the latest request for an application, so that slice needs to keep earlier ones.

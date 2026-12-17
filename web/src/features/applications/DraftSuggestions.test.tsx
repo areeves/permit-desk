@@ -195,6 +195,7 @@ test('asking for suggestions saves first, then announces that it is working', as
   });
   fireEvent.click(screen.getByRole('button', { name: 'Suggest values' }));
 
+  expect(screen.getByRole('status')).toHaveFocus();
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Reading your'));
   const writes = calls.filter((call) => call.method !== 'GET');
   expect(writes.map((call) => call.method)).toEqual(['PUT', 'POST']);

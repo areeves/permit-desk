@@ -3,7 +3,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { DraftSuggestions } from '../../api/draftSuggestions';
 
 interface Props {
@@ -39,6 +39,7 @@ function message(suggestions: DraftSuggestions | undefined, uncheckedCount: numb
 /** Where an applicant describes their event and hears how the suggestions are going. */
 export default function DescribePanel({ suggestions, uncheckedCount, busy, onRequest }: Props) {
   const [description, setDescription] = useState('');
+  const status = useRef<HTMLParagraphElement>(null);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const pending = suggestions?.status === 'PENDING';
   const blocked = pending || uncheckedCount > 0;
@@ -62,12 +63,18 @@ export default function DescribePanel({ suggestions, uncheckedCount, busy, onReq
         <Button
           variant="outlined"
           disabled={busy || blocked || description.trim() === ''}
-          onClick={() => onRequest(description, timeZone)}
+          onClick={() => {
+            // The button is disabled while the request runs, which would drop focus.
+            status.current?.focus();
+            onRequest(description, timeZone);
+          }}
         >
           Suggest values
         </Button>
         {/* Always rendered: screen readers only announce changes to a region that already exists. */}
-        <Typography role="status">{message(suggestions, uncheckedCount)}</Typography>
+        <Typography ref={status} role="status" tabIndex={-1}>
+          {message(suggestions, uncheckedCount)}
+        </Typography>
         {uncheckedCount > 0 && (
           <Typography variant="body2">
             You can ask for new suggestions after you check these and save.
