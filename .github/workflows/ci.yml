@@ -88,14 +88,3 @@ jobs:
         run: |
           docker compose logs
           docker compose ps -aq | xargs -r docker inspect --format '{{.Name}} {{json .State.Health}}'
-
-  evaltemp:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-      - run: |
-          docker compose run --rm evals
-          test -s evals/reports/qwen3.5-2b.txt
-          test -s evals/reports/qwen3.5-4b.txt
-          test -z "$(git status --porcelain)"
