@@ -1,0 +1,67 @@
+# Temporary. Removed before this pull request is marked ready.
+name: Evals experiment
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, null-last, prompt-v2]
+        model: ["qwen3.5:2b", "qwen3.5:4b"]
+        run: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Apply the variant
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          dir=api/src/main/java/io/github/areeves/permitdesk/ai
+          case "$VARIANT" in
+            null-last)
+              python3 - "$dir/StrictOutputConverter.java" <<'PY'
+          import sys
+          path = sys.argv[1]
+          text = open(path).read()
+          null = '.add(JSON.valueToTree(Map.of("type", "null")))'
+          value = '.add(properties.get(name));'
+          assert null in text and value in text
+          text = text.replace(null, '@@').replace(value, null + ';').replace('@@', '.add(properties.get(name))')
+          open(path, 'w').write(text)
+          PY
+              ;;
+            prompt-v2)
+              sed -i 's/"draft-v1"/"draft-v2"/' $dir/OllamaDraftExtractor.java
+              sed -i 's/"certificate-v1"/"certificate-v2"/' $dir/OllamaCertificateExtractor.java
+              ;;
+          esac
+          git diff
+      - name: Show the request that is sent to Ollama
+        if: matrix.variant == 'baseline' && matrix.run == 1 && matrix.model == 'qwen3.5:2b'
+        run: |
+          test=api/src/test/java/io/github/areeves/permitdesk/ai/OllamaExtractorsTest.java
+          sed -i 's|request = JSON.readTree(exchange.getRequestBody().readAllBytes());|&System.out.println("REQUEST " + request);|' $test
+          (cd api && mvn -B -ntp test -Dspotless.check.skip=true -Dtest='OllamaExtractorsTest#readsACertificate')
+      - name: Start Ollama and pull the model
+        env:
+          MODEL: ${{ matrix.model }}
+        run: |
+          docker run -d --name ollama -p 11434:11434 ollama/ollama:0.40.21
+          for i in $(seq 30); do curl -fs localhost:11434 && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+      - name: Score
+        env:
+          MODEL: ${{ matrix.model }}
+        run: evals/run.sh "$MODEL"
