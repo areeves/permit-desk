@@ -146,16 +146,17 @@ class CoordinatorService {
     }
 
     private List<Department> resolve(List<String> codes) {
-        return new LinkedHashSet<>(codes)
-                .stream()
-                        .map(code ->
-                                departments
-                                        .findByCode(code)
-                                        .orElseThrow(() ->
-                                                new ResponseStatusException(
-                                                        HttpStatus.BAD_REQUEST,
-                                                        "Unknown department " + code + ".")))
-                        .toList();
+        var distinct = new LinkedHashSet<>(codes);
+        return distinct.stream().map(this::departmentFor).toList();
+    }
+
+    private Department departmentFor(String code) {
+        return departments.findByCode(code).orElseThrow(() -> unknownDepartment(code));
+    }
+
+    private static ResponseStatusException unknownDepartment(String code) {
+        return new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Unknown department " + code + ".");
     }
 
     private RoutingDetail detailOf(ApplicationView application) {

@@ -74,16 +74,15 @@ public class AttachmentService {
                 attachments.findByApplicationId(id).stream()
                         .collect(Collectors.toMap(Attachment::getKind, Function.identity()));
         return Arrays.stream(AttachmentKind.values())
-                .map(kind ->
-                        new RequirementView(
-                                kind,
-                                kind.label(),
-                                required.containsKey(kind),
-                                required.get(kind),
-                                Optional.ofNullable(uploaded.get(kind))
-                                        .map(AttachmentView::from)
-                                        .orElse(null)))
+                .map(kind -> requirementOf(kind, required, uploaded.get(kind)))
                 .toList();
+    }
+
+    private static RequirementView requirementOf(
+            AttachmentKind kind, Map<AttachmentKind, String> required, Attachment uploaded) {
+        var view = uploaded == null ? null : AttachmentView.from(uploaded);
+        return new RequirementView(
+                kind, kind.label(), required.containsKey(kind), required.get(kind), view);
     }
 
     /** Stores the file, replacing any earlier one of the same kind. */
@@ -149,15 +148,14 @@ public class AttachmentService {
 
         /** Always sent as a download, never shown inline. */
         public ResponseEntity<Resource> toResponse() {
+            var disposition =
+                    ContentDisposition.attachment()
+                            .filename(attachment.filename(), StandardCharsets.UTF_8)
+                            .build();
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(attachment.contentType()))
                     .contentLength(attachment.sizeBytes())
-                    .header(
-                            HttpHeaders.CONTENT_DISPOSITION,
-                            ContentDisposition.attachment()
-                                    .filename(attachment.filename(), StandardCharsets.UTF_8)
-                                    .build()
-                                    .toString())
+                    .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
                     .body(file);
         }
     }

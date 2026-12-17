@@ -35,14 +35,11 @@ class OllamaClient {
         long start = System.nanoTime();
         ResponseEntity<ChatResponse, T> response;
         try {
+            var prompt = new ClassPathResource("prompts/" + promptVersion + ".txt");
             response =
                     chat.prompt()
                             .system(system ->
-                                    system.text(
-                                                    new ClassPathResource(
-                                                            "prompts/" + promptVersion + ".txt"))
-                                            .param("city", city)
-                                            .params(variables))
+                                    system.text(prompt).param("city", city).params(variables))
                             .user(untrustedText)
                             .call()
                             .responseEntity(

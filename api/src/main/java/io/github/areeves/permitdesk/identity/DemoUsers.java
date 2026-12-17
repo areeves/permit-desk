@@ -48,18 +48,18 @@ class DemoUsers implements ApplicationRunner {
         String email = mailbox + "@example.com";
         users.findByEmailIgnoreCase(email)
                 .ifPresentOrElse(
-                        user -> {
-                            if (!encoder.matches(properties.password(), user.getPasswordHash())) {
-                                user.setPasswordHash(encoder.encode(properties.password()));
-                            }
-                        },
-                        () ->
-                                users.save(
-                                        new User(
-                                                email,
-                                                displayName,
-                                                encoder.encode(properties.password()),
-                                                role,
-                                                department)));
+                        this::syncPassword, () -> create(email, displayName, role, department));
+    }
+
+    private void syncPassword(User user) {
+        if (encoder.matches(properties.password(), user.getPasswordHash())) {
+            return;
+        }
+        user.setPasswordHash(encoder.encode(properties.password()));
+    }
+
+    private void create(String email, String displayName, Role role, Department department) {
+        String hash = encoder.encode(properties.password());
+        users.save(new User(email, displayName, hash, role, department));
     }
 }
