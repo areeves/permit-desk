@@ -5,6 +5,7 @@ import { launch, openContext } from './browser.js';
 import { config, useModel } from './config.js';
 import { planEvent } from './event.js';
 import { pullModel, rehearse } from './model.js';
+import { waitForWeb } from './preflight.js';
 import { Recorder } from './recorder.js';
 import { tellStory } from './story.js';
 import { planCuts, render, webvtt } from './video.js';
@@ -28,6 +29,7 @@ async function main(): Promise<void> {
 
   const plan = planEvent();
   console.log(`Recording at ${config.width}x${config.height}. Event date: ${plan.date}.`);
+  await waitForWeb();
   const browser = await launch();
   let context: BrowserContext | undefined;
   let page: Page | undefined;
