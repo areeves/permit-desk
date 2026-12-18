@@ -53,6 +53,8 @@ function renderPage(routes: Parameters<typeof stubApi>[0]) {
     'GET /api/v1/venues': () => Response.json([{ id: 1, name: 'Civic Plaza', park: false }]),
     'GET /api/v1/applications/7/history': () => Response.json(history),
     'GET /api/v1/applications/7/attachments': () => Response.json([]),
+    'GET /api/v1/applications/7/draft-suggestions': () =>
+      Response.json({ status: 'NONE', id: null, suggestion: null, unchecked: [] }),
     ...routes,
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

@@ -2,7 +2,7 @@
 
 A permit desk for special events. Organizers apply to hold a street fair, 5K, film shoot or similar. City staff route, review and issue the permit. AI helps with the fiddly parts: drafting the application from a plain-language description and checking attachments for gaps. People make every decision.
 
-> **Status:** early. Applicants can draft, attach documents to, submit and withdraw applications; coordinators can route submitted applications to departments; reviewers can approve, reject or request changes. Coordinators also see venue clashes and issue permits. The local model is wired up, but no screen uses it yet.
+> **Status:** early. Applicants can draft, attach documents to, submit and withdraw applications; coordinators can route submitted applications to departments; reviewers can approve, reject or request changes. Coordinators also see venue clashes and issue permits. Applicants can also describe their event and get suggested form values from the local model, which they check before submitting.
 
 The city (Urithiru by default, and configurable), its departments and all data in this project are fictional.
 

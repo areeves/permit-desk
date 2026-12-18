@@ -84,6 +84,22 @@ jobs:
           curl -fsS -b jar \
             "http://localhost:3000/api/v1/applications/$id/attachments/$aid/content" \
             | cmp - cert.pdf
+      - name: Get draft suggestions and check that they hold back a submission
+        run: |
+          token=$(awk '$6 == "XSRF-TOKEN" { print $7 }' jar)
+          id=$(curl -fsS -b jar http://localhost:3000/api/v1/applications \
+            | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+          url="http://localhost:3000/api/v1/applications/$id"
+          curl -fsS -c jar -b jar -H "X-XSRF-TOKEN: $token" -H 'Content-Type: application/json' \
+            -d '{"description":"A street fair","timeZone":"America/New_York"}' \
+            "$url/draft-suggestions" | grep -q '"status":"PENDING"'
+          for attempt in $(seq 20); do
+            curl -fsS -b jar "$url/draft-suggestions" | grep -q '"status":"DONE"' && break
+            sleep 1
+          done
+          curl -fsS -b jar "$url/draft-suggestions" | grep -q '"status":"DONE"'
+          curl -sS -b jar -X POST -H "X-XSRF-TOKEN: $token" "$url/submit" \
+            | grep -q '"suggestions.eventName"'
       - if: failure()
         run: |
           docker compose logs
