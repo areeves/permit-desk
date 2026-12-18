@@ -10,7 +10,7 @@ function number(name: string, fallback: number): number {
 /** Settings, all from environment variables so Compose can pass them through. */
 export const config = {
   /** Where the web app is. Inside Compose, the `web` service. */
-  baseUrl: env.DEMO_BASE_URL ?? 'http://web',
+  baseUrl: env.DEMO_BASE_URL ?? 'http://permit-desk',
   password: env.DEMO_PASSWORD ?? 'permitdesk-demo',
 
   /**

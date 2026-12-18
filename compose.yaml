@@ -41,6 +41,12 @@ services:
     build: ./web
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:80"
+    networks:
+      default:
+        # Chromium refuses plain http for a host called just "web" (it goes to https and fails),
+        # so the demo recorder opens the app under this name instead.
+        aliases:
+          - permit-desk
     depends_on:
       api:
         condition: service_healthy
@@ -96,7 +102,7 @@ services:
     profiles: [demo]
     shm_size: 1gb
     environment:
-      DEMO_BASE_URL: http://web
+      DEMO_BASE_URL: http://permit-desk
       AI_PROVIDER: ${AI_PROVIDER:-ollama}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}

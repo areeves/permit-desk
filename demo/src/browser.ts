@@ -2,13 +2,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext } from 'playwright';
 import { config } from './config.js';
 
-/**
- * Chromium tries https first for plain http addresses, which are refused here because the demo
- * stack has no TLS. Turn that upgrade off, so http://web opens as written.
- */
 export function launch(): Promise<Browser> {
-  const args = ['--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable'];
-  return chromium.launch({ executablePath: config.browserPath, args });
+  return chromium.launch({ executablePath: config.browserPath });
 }
 
 /**

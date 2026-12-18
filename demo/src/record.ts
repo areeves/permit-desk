@@ -30,7 +30,6 @@ async function main(): Promise<void> {
   const plan = planEvent();
   console.log(`Recording at ${config.width}x${config.height}. Event date: ${plan.date}.`);
   await waitForWeb();
-  await import('./probe.js');
   const browser = await launch();
   let context: BrowserContext | undefined;
   let page: Page | undefined;
