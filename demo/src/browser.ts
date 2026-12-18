@@ -8,7 +8,8 @@ import { config } from './config.js';
  */
 export function launch(webAddress?: string): Promise<Browser> {
   const host = new URL(config.baseUrl).hostname;
-  const args = webAddress ? [`--host-resolver-rules=MAP ${host} ${webAddress}`] : [];
+  const args = ['--no-proxy-server'];
+  if (webAddress) args.push(`--host-resolver-rules=MAP ${host} ${webAddress}`);
   return chromium.launch({ executablePath: config.browserPath, args });
 }
 

@@ -18,6 +18,11 @@ export async function waitForWeb(timeoutSeconds = 60): Promise<string | undefine
     }`,
   );
 
+  const proxies = Object.entries(process.env)
+    .filter(([key]) => /proxy/i.test(key))
+    .map(([key, value]) => `${key}=${value}`);
+  console.log(`Proxy settings: ${proxies.join(', ') || 'none'}`);
+
   const deadline = Date.now() + timeoutSeconds * 1000;
   let lastError = 'no answer';
   while (Date.now() < deadline) {
