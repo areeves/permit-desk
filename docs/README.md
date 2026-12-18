@@ -18,6 +18,7 @@
 - [API](architecture/api.md)
 - [AI integration](architecture/ai.md)
 - [Testing and CI](architecture/testing-and-ci.md)
+- [Demo video](demo.md)
 - [Decision records](architecture/decisions/README.md)
 
 ## Roadmap

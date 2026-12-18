@@ -29,3 +29,7 @@ Thumbs.db
 # Evaluation reports
 evals/reports/*
 !evals/reports/.gitkeep
+
+# Demo video output
+demo/out/*
+!demo/out/.gitkeep

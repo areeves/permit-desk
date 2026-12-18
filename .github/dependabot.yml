@@ -12,12 +12,21 @@ updates:
       # typescript-eslint does not support TypeScript 7 yet.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /demo
+    schedule:
+      interval: weekly
+    ignore:
+      # Move Playwright by hand, together with the image tag in demo/Dockerfile.
+      - dependency-name: playwright
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
   - package-ecosystem: docker
-    directories: [/api, /web]
+    directories: [/api, /web, /demo]
     schedule:
       interval: weekly
     ignore:
@@ -28,3 +37,5 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+      # Same reason: the image must match the playwright version in demo/package.json.
+      - dependency-name: mcr.microsoft.com/playwright

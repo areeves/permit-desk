@@ -89,6 +89,30 @@ services:
       ollama:
         condition: service_healthy
 
+  # Records a video of the happy path into demo/out/. Run with
+  # `docker compose run --rm record-demo`. See docs/demo.md.
+  record-demo:
+    build: ./demo
+    profiles: [demo]
+    shm_size: 1gb
+    environment:
+      DEMO_BASE_URL: http://web
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+      DEMO_PASSWORD:
+      DEMO_WIDTH:
+      DEMO_HEIGHT:
+      DEMO_AI_WAIT_SECONDS:
+      DEMO_KEEP_RAW:
+    volumes:
+      - ./demo/out:/out
+    depends_on:
+      web:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
 volumes:
   db-data:
   uploads:

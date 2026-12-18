@@ -40,4 +40,6 @@ Read the uploaded certificate of insurance and flag one that expires before tear
 - `qwen3.5:4b` on hosted runners, December 2026: 30 of 30 values found, none invented, median 20 to 29 s per call.
 - Undecided, so ask before building: the required coverage amount, who sees the flags, and whether a flag can stop a submission.
 
+- Update the demo recorder (`demo/`) to show the check, and revisit the sample certificate values in `demo/src/documents.ts` once the required coverage is decided.
+
 After that, "store suggested and accepted values". `draft_suggestion` holds only the latest request for an application, so that slice needs to keep earlier ones.
