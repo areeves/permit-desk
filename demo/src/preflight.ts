@@ -1,3 +1,4 @@
+import type { Browser } from 'playwright';
 import { lookup } from 'node:dns/promises';
 import { config } from './config.js';
 
@@ -41,4 +42,23 @@ export async function waitForWeb(timeoutSeconds = 60): Promise<string | undefine
   throw new Error(
     `The web app at ${config.baseUrl} did not answer in ${timeoutSeconds} s: ${lastError}`,
   );
+}
+
+/** Opens the app in a throwaway window and says what happened, so a failure in CI is explained. */
+export async function probeBrowser(browser: Browser, address?: string): Promise<void> {
+  const targets = [
+    config.baseUrl,
+    ...(address ? [`http://${address}/`] : []),
+    'http://127.0.0.1:1/',
+  ];
+  const page = await browser.newPage();
+  for (const target of targets) {
+    const result = await page
+      .goto(target, { timeout: 15_000 })
+      .then((response) => `status ${response?.status()}`)
+      .catch((error: Error) => error.message.split('\n')[0]);
+    console.log(`Browser probe ${target}: ${result}`);
+  }
+  console.log(`Browser version: ${browser.version()}`);
+  await page.close();
 }
