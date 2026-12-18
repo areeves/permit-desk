@@ -29,8 +29,8 @@ async function main(): Promise<void> {
 
   const plan = planEvent();
   console.log(`Recording at ${config.width}x${config.height}. Event date: ${plan.date}.`);
-  await waitForWeb();
-  const browser = await launch();
+  const webAddress = await waitForWeb();
+  const browser = await launch(webAddress);
   let context: BrowserContext | undefined;
   let page: Page | undefined;
   let rec: Recorder | undefined;

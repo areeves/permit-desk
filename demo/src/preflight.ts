@@ -7,7 +7,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * Waits until the web app answers, and says what it tried. A refused connection from the browser
  * is otherwise hard to tell apart from a name that does not resolve or a service that is still starting.
  */
-export async function waitForWeb(timeoutSeconds = 60): Promise<void> {
+export async function waitForWeb(timeoutSeconds = 60): Promise<string | undefined> {
   const url = new URL(config.baseUrl);
   const addresses = await lookup(url.hostname, { all: true }).catch((error: Error) => error);
   console.log(
@@ -24,7 +24,9 @@ export async function waitForWeb(timeoutSeconds = 60): Promise<void> {
     try {
       const response = await fetch(config.baseUrl, { signal: AbortSignal.timeout(5_000) });
       console.log(`The web app answered with status ${response.status}.`);
-      return;
+      return addresses instanceof Error
+        ? undefined
+        : addresses.find((entry) => entry.family === 4)?.address;
     } catch (error) {
       const cause = error instanceof Error ? (error.cause ?? error) : error;
       lastError = cause instanceof Error ? cause.message : String(cause);

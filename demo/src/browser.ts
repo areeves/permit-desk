@@ -2,8 +2,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext } from 'playwright';
 import { config } from './config.js';
 
-export function launch(): Promise<Browser> {
-  return chromium.launch({ executablePath: config.browserPath });
+/**
+ * With an address, the browser is told where the web app is instead of looking the name up itself.
+ * In CI the browser got "connection refused" for a name that a plain request resolved correctly.
+ */
+export function launch(webAddress?: string): Promise<Browser> {
+  const host = new URL(config.baseUrl).hostname;
+  const args = webAddress ? [`--host-resolver-rules=MAP ${host} ${webAddress}`] : [];
+  return chromium.launch({ executablePath: config.browserPath, args });
 }
 
 /**
