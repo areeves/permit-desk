@@ -3,13 +3,11 @@ import { chromium, type Browser, type BrowserContext } from 'playwright';
 import { config } from './config.js';
 
 /**
- * With an address, the browser is told where the web app is instead of looking the name up itself.
- * In CI the browser got "connection refused" for a name that a plain request resolved correctly.
+ * Chromium tries https first for plain http addresses, which are refused here because the demo
+ * stack has no TLS. Turn that upgrade off, so http://web opens as written.
  */
-export function launch(webAddress?: string): Promise<Browser> {
-  const host = new URL(config.baseUrl).hostname;
-  const args = ['--no-proxy-server'];
-  if (webAddress) args.push(`--host-resolver-rules=MAP ${host} ${webAddress}`);
+export function launch(): Promise<Browser> {
+  const args = ['--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable'];
   return chromium.launch({ executablePath: config.browserPath, args });
 }
 
