@@ -35,7 +35,7 @@ class UncheckedSuggestions implements SubmissionBlocker {
     public Map<String, String> problems(long applicationId) {
         Map<String, String> problems = new LinkedHashMap<>();
         List<String> unchecked =
-                jobs.findByApplicationId(applicationId)
+                jobs.findFirstByApplicationIdOrderByIdDesc(applicationId)
                         .map(DraftSuggestionJob::getUnchecked)
                         .orElseGet(List::of);
         for (String field : unchecked) {

@@ -37,6 +37,7 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 | `GET /applications/{id}/certificate-check` | the check of the uploaded certificate of insurance: `status` (`NONE`, `PENDING`, `DONE`, `FAILED` or `UNREADABLE`) and, once `DONE`, the values read and the `flags` |
 | `POST /applications/{id}/certificate-check` | run a failed check again; answers 202. 409 unless the check failed |
 | `GET /coordinator/applications/{id}/certificate-check` | the same check for a coordinator. Reviewers have no route to it |
+| `GET /coordinator/applications/{id}/ai-history` | every suggestion request (`draftSuggestions`) and certificate check (`certificateChecks`) kept for an application, newest first, with the text the model read, the values it returned and, for suggestions, what the applicant accepted. 404 while the application is a draft |
 
 Status codes: 404 for an application the caller does not own, 409 for a stale `version` or a change the workflow does not allow, 422 with an `errors` map (field name to message) when a submission is incomplete, 413 for a file over 10 MB, 415 for a file that is not a PDF, PNG or JPEG.
 

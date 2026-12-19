@@ -57,6 +57,6 @@ class CertificateCheckWorker {
             service.unreadable(job.getId());
             return;
         }
-        service.complete(job.getId(), extractor.extract(text.get()));
+        service.complete(job.getId(), text.get(), extractor.extract(text.get()));
     }
 }

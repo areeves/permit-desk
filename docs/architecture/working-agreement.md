@@ -31,14 +31,14 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: store suggested and accepted values
+## Next slice: evaluation gate in CI
 
-`draft_suggestion` holds only the latest request for an application, and `certificate_check` holds only the check of the current certificate. Keep earlier suggestions and what a person accepted or changed, so quality can be measured against real use.
+Score the model against the synthetic cases in `evals/` when prompts, models or extraction code change, and fail the run if scores fall below a recorded baseline. See [testing and CI](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md).
 
-- Decide first, and ask before building: what is kept (values only, or also the source text), for how long, and who can read it.
-- Both tables are also the job queues. Keep that: the worker picks the oldest `PENDING` row.
-- A request must not overwrite its predecessor's result. `CertificateCheckService.request` and `DraftSuggestionService.replace` each delete the old row first, which is what this slice should replace.
+- Record the baseline first. Results vary between runs of the same model, so take several runs before choosing a number.
+- The model runs in CI, so no secret is needed. Hosted runners are slow (`qwen3.5:4b` took a median of 20 to 29 s per call in December 2026), so keep the CI set small.
+- Undecided, so ask before building: which scores gate the run (found when present, invented when absent, or both), how far below the baseline counts as a failure, and which changed paths start it.
 
-After that, the evaluation gate in CI.
+Done before this: every suggestion request and certificate check is kept as history. See [AI integration](ai.md#history). Nothing reads that history for a report yet.
 
 Separate follow-up: the demo recorder (`demo/`) does not show the certificate check yet. Its sample certificate values in `demo/src/documents.ts` should meet the required coverage of $1,000,000.

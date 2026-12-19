@@ -38,6 +38,12 @@ For AI-1, relative dates such as "tomorrow" resolve in the applicant's time zone
 
 A synthetic data set with planted defects has known answers. See [testing and CI](../architecture/testing-and-ci.md).
 
+Real use is measured from a stored history. See [AI integration](../architecture/ai.md#history).
+
+- Every suggestion request and certificate check is kept, with the text the model read and the values it returned. For a suggestion, the history also holds what the applicant accepted when they checked each value.
+- It is kept while the application exists.
+- Only coordinators can read it, and only once the application has left draft.
+
 ## Later
 
 Route map checks, plain-language summaries for reviewers, and drafted change requests.

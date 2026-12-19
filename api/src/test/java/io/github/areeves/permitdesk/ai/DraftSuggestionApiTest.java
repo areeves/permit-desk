@@ -45,6 +45,9 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(TestDatabase.class)
 class DraftSuggestionApiTest {
 
+    /** The newest request in the history, which comes first. */
+    private static final String NEWEST = "$.draftSuggestions[0]";
+
     @Autowired private MockMvc mvc;
     @Autowired private DraftSuggestionWorker worker;
     @Autowired private JdbcTemplate jdbc;
@@ -169,7 +172,7 @@ class DraftSuggestionApiTest {
     }
 
     @Test
-    void theDescriptionIsNotKeptAfterTheJobFinishes() throws Exception {
+    void theDescriptionIsKeptAfterTheJobFinishes() throws Exception {
         suggest();
 
         var description =
@@ -177,7 +180,68 @@ class DraftSuggestionApiTest {
                         "select description from draft_suggestion where application_id = ?",
                         String.class,
                         id);
-        assertThat(description).isNull();
+        assertThat(description).isEqualTo("A run by the river");
+    }
+
+    @Test
+    void anEarlierRequestIsKeptWhenANewOneFollows() throws Exception {
+        makeComplete();
+        suggest();
+        check("\"eventName\", \"eventType\"").andExpect(status().isOk());
+        suggest();
+        check("\"eventName\", \"eventType\"").andExpect(status().isOk());
+        submit().andExpect(status().isOk());
+
+        var rows =
+                jdbc.queryForObject(
+                        "select count(*) from draft_suggestion where application_id = ?",
+                        Integer.class,
+                        id);
+        assertThat(rows).isEqualTo(2);
+        history().andExpect(jsonPath("$.draftSuggestions.length()").value(2));
+    }
+
+    @Test
+    void anEarlierRequestCannotBeChecked() throws Exception {
+        suggest();
+        int earlierId = currentId();
+        check("\"eventName\", \"eventType\"").andExpect(status().isOk());
+        suggest();
+
+        String body = "{\"id\": %d, \"fields\": [\"eventName\"]}".formatted(earlierId);
+
+        postJson("/draft-suggestions/checked", body).andExpect(status().isConflict());
+    }
+
+    @Test
+    void theHistoryKeepsWhatWasSuggestedAndWhatTheApplicantAccepted() throws Exception {
+        makeComplete();
+        suggest();
+        check("\"eventName\", \"eventType\"").andExpect(status().isOk());
+        submit().andExpect(status().isOk());
+
+        // Accepted is what the application held at the check, not what was suggested. Tents matched
+        // what was already saved, so it was never checked and is not there.
+        history()
+                .andExpect(jsonPath(NEWEST + ".description").value("A run by the river"))
+                .andExpect(jsonPath(NEWEST + ".suggestion.eventName.value").value("River Run"))
+                .andExpect(jsonPath(NEWEST + ".accepted.eventName").value("Complete"))
+                .andExpect(jsonPath(NEWEST + ".accepted.tents").doesNotExist())
+                .andExpect(jsonPath(NEWEST + ".unchecked.length()").value(0))
+                .andExpect(jsonPath(NEWEST + ".call.promptVersion").value("test-v1"));
+    }
+
+    @Test
+    void aDraftHasNoHistoryForCoordinatorsToSee() throws Exception {
+        suggest();
+        MockHttpSession coordinator = signIn(mvc, "coordinator", "test-password");
+
+        mvc.perform(get(historyPath()).session(coordinator)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void applicantsCannotReadTheHistory() throws Exception {
+        mvc.perform(get(historyPath()).session(applicant)).andExpect(status().isForbidden());
     }
 
     @Test
@@ -258,11 +322,24 @@ class DraftSuggestionApiTest {
         return postJson("/draft-suggestions", body);
     }
 
-    private ResultActions check(String fields) throws Exception {
+    private int currentId() throws Exception {
         String current = read().andReturn().getResponse().getContentAsString();
-        int jobId = JsonPath.read(current, "$.id");
-        String body = "{\"id\": %d, \"fields\": [%s]}".formatted(jobId, fields);
+        return JsonPath.read(current, "$.id");
+    }
+
+    private ResultActions check(String fields) throws Exception {
+        String body = "{\"id\": %d, \"fields\": [%s]}".formatted(currentId(), fields);
         return postJson("/draft-suggestions/checked", body);
+    }
+
+    private String historyPath() {
+        return "/api/v1/coordinator/applications/" + id + "/ai-history";
+    }
+
+    /** A coordinator reads the history. Coordinators only see applications that were submitted. */
+    private ResultActions history() throws Exception {
+        MockHttpSession coordinator = signIn(mvc, "coordinator", "test-password");
+        return mvc.perform(get(historyPath()).session(coordinator)).andExpect(status().isOk());
     }
 
     private ResultActions submit() throws Exception {

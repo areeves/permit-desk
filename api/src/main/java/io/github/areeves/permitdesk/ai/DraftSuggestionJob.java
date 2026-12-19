@@ -14,7 +14,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The latest request for suggestions on one application, and what came of it. */
+/**
+ * One request for suggestions on an application, and what came of it. Earlier requests stay as
+ * history; the newest one for an application is its current one.
+ */
 @Entity
 @Table(name = "draft_suggestion")
 class DraftSuggestionJob {
@@ -39,6 +42,7 @@ class DraftSuggestionJob {
     private Instant createdAt;
     private String suggestion;
     private String unchecked = "";
+    private String accepted = "{}";
     private String model;
     private String promptVersion;
     private Long latencyMs;
@@ -57,7 +61,6 @@ class DraftSuggestionJob {
 
     void succeed(String suggestion, Collection<String> unchecked, AiCall call) {
         this.status = Status.DONE;
-        this.description = null;
         this.suggestion = suggestion;
         this.unchecked = String.join(",", unchecked);
         this.model = call.model();
@@ -69,13 +72,24 @@ class DraftSuggestionJob {
 
     void fail() {
         this.status = Status.FAILED;
-        this.description = null;
     }
 
     void markChecked(Collection<String> fields) {
         Set<String> left = new LinkedHashSet<>(getUnchecked());
         left.removeAll(fields);
         this.unchecked = String.join(",", left);
+    }
+
+    void recordAccepted(String accepted) {
+        this.accepted = accepted;
+    }
+
+    /** The model call behind this request, or null if none was made or it did not finish. */
+    AiCallRecord call() {
+        if (model == null) {
+            return null;
+        }
+        return new AiCallRecord(model, promptVersion, latencyMs, inputTokens, outputTokens);
     }
 
     List<String> getUnchecked() {
@@ -102,7 +116,15 @@ class DraftSuggestionJob {
         return ZoneId.of(timeZone);
     }
 
+    Instant getCreatedAt() {
+        return createdAt;
+    }
+
     String getSuggestion() {
         return suggestion;
+    }
+
+    String getAccepted() {
+        return accepted;
     }
 }

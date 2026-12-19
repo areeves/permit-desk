@@ -10,7 +10,9 @@ import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,7 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Requests for suggestions on an applicant's draft, and which of them still need checking. */
+/**
+ * Requests for suggestions on an applicant's draft, and which of them still need checking. Every
+ * request is kept. The newest one for an application is the current one.
+ */
 @Service
 class DraftSuggestionService {
 
@@ -44,9 +49,18 @@ class DraftSuggestionService {
     @Transactional(readOnly = true)
     DraftSuggestionView current(String email, long applicationId) {
         applications.findOwned(email, applicationId);
-        return jobs.findByApplicationId(applicationId)
+        return jobs.findFirstByApplicationIdOrderByIdDesc(applicationId)
                 .map(this::view)
                 .orElseGet(DraftSuggestionView::none);
+    }
+
+    /** Every request for the application, newest first, for a coordinator. */
+    @Transactional(readOnly = true)
+    List<DraftRequestRecord> history(long applicationId) {
+        applications.findForStaff(applicationId);
+        return jobs.findByApplicationIdOrderByIdDesc(applicationId).stream()
+                .map(this::recordOf)
+                .toList();
     }
 
     @Transactional
@@ -56,8 +70,9 @@ class DraftSuggestionService {
         if (application.status() != ApplicationStatus.DRAFT) {
             throw conflict("Suggestions are only available for a draft.");
         }
-        Optional<DraftSuggestionJob> previous = jobs.findByApplicationId(applicationId);
-        previous.ifPresent(this::replace);
+        Optional<DraftSuggestionJob> previous =
+                jobs.findFirstByApplicationIdOrderByIdDesc(applicationId);
+        previous.ifPresent(this::requireSettled);
         var job = new DraftSuggestionJob(applicationId, description, zoneOf(zone), clock.instant());
         return view(jobs.saveAndFlush(job));
     }
@@ -65,12 +80,15 @@ class DraftSuggestionService {
     @Transactional
     DraftSuggestionView markChecked(
             String email, long applicationId, long jobId, Collection<String> fields) {
-        applications.findOwned(email, applicationId);
+        ApplicationView application = applications.findOwned(email, applicationId);
         DraftSuggestionJob job =
                 jobs.findForUpdate(jobId)
                         .filter(found -> found.getApplicationId() == applicationId)
+                        .filter(this::isCurrent)
                         .orElseThrow(() -> conflict("These suggestions were replaced. Reload."));
+        List<String> newlyChecked = job.getUnchecked().stream().filter(fields::contains).toList();
         job.markChecked(fields);
+        recordAccepted(job, application, newlyChecked);
         return view(job);
     }
 
@@ -99,24 +117,64 @@ class DraftSuggestionService {
         jobs.findForUpdate(jobId).ifPresent(DraftSuggestionJob::fail);
     }
 
-    /** Makes way for a new request. Unchecked values may already be saved, so they come first. */
-    private void replace(DraftSuggestionJob previous) {
+    /**
+     * A new request may follow a settled one. Unchecked values may already be saved, so they come
+     * first.
+     */
+    private void requireSettled(DraftSuggestionJob previous) {
         if (previous.getStatus() == Status.PENDING) {
             throw conflict("Suggestions are already being prepared.");
         }
         if (!previous.getUnchecked().isEmpty()) {
             throw conflict("Check the current suggestions before asking for new ones.");
         }
-        jobs.delete(previous);
-        jobs.flush();
+    }
+
+    private boolean isCurrent(DraftSuggestionJob job) {
+        return jobs.findFirstByApplicationIdOrderByIdDesc(job.getApplicationId())
+                .map(DraftSuggestionJob::getId)
+                .filter(job.getId()::equals)
+                .isPresent();
+    }
+
+    /** Keeps what the application holds for the fields just checked, next to the suggestion. */
+    private void recordAccepted(
+            DraftSuggestionJob job, ApplicationView application, List<String> fields) {
+        if (fields.isEmpty()) {
+            return;
+        }
+        Map<String, Object> accepted = acceptedOf(job);
+        accepted.putAll(SuggestedForm.savedValues(application, fields));
+        job.recordAccepted(json.writeValueAsString(accepted));
+    }
+
+    private Map<String, Object> acceptedOf(DraftSuggestionJob job) {
+        Map<String, Object> accepted = new LinkedHashMap<>();
+        Map<?, ?> stored = json.readValue(job.getAccepted(), Map.class);
+        stored.forEach((field, value) -> accepted.put(String.valueOf(field), value));
+        return accepted;
+    }
+
+    private SuggestedForm suggestionOf(DraftSuggestionJob job) {
+        String stored = job.getSuggestion();
+        return stored == null ? null : json.readValue(stored, SuggestedForm.class);
     }
 
     private DraftSuggestionView view(DraftSuggestionJob job) {
-        String stored = job.getSuggestion();
-        SuggestedForm suggestion =
-                stored == null ? null : json.readValue(stored, SuggestedForm.class);
         return new DraftSuggestionView(
-                job.getStatus().name(), job.getId(), suggestion, job.getUnchecked());
+                job.getStatus().name(), job.getId(), suggestionOf(job), job.getUnchecked());
+    }
+
+    private DraftRequestRecord recordOf(DraftSuggestionJob job) {
+        return new DraftRequestRecord(
+                job.getId(),
+                job.getStatus().name(),
+                job.getCreatedAt(),
+                job.getDescription(),
+                suggestionOf(job),
+                acceptedOf(job),
+                job.getUnchecked(),
+                job.call());
     }
 
     private static ZoneId zoneOf(String zone) {

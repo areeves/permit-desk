@@ -1,6 +1,7 @@
 package io.github.areeves.permitdesk.ai;
 
 import static io.github.areeves.permitdesk.TestSessions.signIn;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.doReturn;
@@ -50,6 +51,11 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
 @AutoConfigureMockMvc
 @Import(TestDatabase.class)
 class CertificateCheckApiTest {
+
+    /** The history lists the newest check first. */
+    private static final String NEWEST = "$.certificateChecks[0]";
+
+    private static final String EARLIER = "$.certificateChecks[1]";
 
     private static final byte[] PNG = {
         (byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0
@@ -183,18 +189,91 @@ class CertificateCheckApiTest {
 
     @Test
     void removingTheCertificateRemovesItsCheck() throws Exception {
-        String uploaded = uploadCertificate(textPdf("Insured: Pat Organizer"));
-        long attachmentId = ((Number) JsonPath.read(uploaded, "$.id")).longValue();
-
-        mvc.perform(
-                        delete("/api/v1/applications/" + id + "/attachments/" + attachmentId)
-                                .session(applicant)
-                                .with(csrf()))
-                .andExpect(status().isNoContent());
+        removeCertificate(uploadCertificate(textPdf("Insured: Pat Organizer")));
 
         read().andExpect(jsonPath("$.status").value("NONE"));
         worker.runNext();
         verify(extractor, never()).extract(any());
+    }
+
+    @Test
+    void removingTheCertificateKeepsItsFinishedCheckAsHistory() throws Exception {
+        String uploaded = uploadCertificate(textPdf("Insured: Pat Organizer"));
+        modelReads("Pat Organizer", "1000000", "2027-12-31");
+        worker.runNext();
+
+        removeCertificate(uploaded);
+
+        var retired =
+                jdbc.queryForObject(
+                        "select count(*) from certificate_check"
+                                + " where application_id = ? and retired_at is not null",
+                        Integer.class,
+                        id);
+        assertThat(retired).isEqualTo(1);
+    }
+
+    @Test
+    void aCheckThatWasReplacedBeforeItRanIsDroppedAndNeverRuns() throws Exception {
+        uploadCertificate(textPdf("Insured: First Holder"));
+        uploadCertificate(textPdf("Insured: Second Holder"));
+        modelReads("Second Holder", "1000000", "2027-12-31");
+
+        worker.runNext();
+
+        read().andExpect(jsonPath("$.status").value("DONE"));
+        verify(extractor).extract(contains("Second Holder"));
+        var rows =
+                jdbc.queryForObject(
+                        "select count(*) from certificate_check where application_id = ?",
+                        Integer.class,
+                        id);
+        assertThat(rows).isEqualTo(1);
+    }
+
+    @Test
+    void aNewCertificateKeepsTheEarlierCheckAsHistory() throws Exception {
+        uploadCertificate(textPdf("Insured: Pat Organizer"));
+        modelReads("Pat Organizer", "1000000", "2027-12-31");
+        worker.runNext();
+        uploadCertificate(textPdf("Insured: Pat Organizer, renewed"));
+        submitApplication();
+
+        history()
+                .andExpect(jsonPath("$.certificateChecks.length()").value(2))
+                .andExpect(jsonPath(NEWEST + ".status").value("PENDING"))
+                .andExpect(jsonPath(NEWEST + ".retiredAt").doesNotExist())
+                .andExpect(jsonPath(EARLIER + ".status").value("DONE"))
+                .andExpect(jsonPath(EARLIER + ".retiredAt").exists());
+    }
+
+    @Test
+    void theHistoryKeepsTheTextTheModelSaw() throws Exception {
+        uploadCertificate(textPdf("Insured: Someone Else Ltd"));
+        modelReads("Someone Else Ltd", "500000", "2027-05-31");
+        worker.runNext();
+        submitApplication();
+
+        String body = history().andReturn().getResponse().getContentAsString();
+
+        String text = JsonPath.read(body, NEWEST + ".sourceText");
+        assertThat(text).contains("Someone Else Ltd");
+    }
+
+    @Test
+    void onlyCoordinatorsReadTheHistory() throws Exception {
+        MockHttpSession reviewer = signIn(mvc, "fire", "test-password");
+
+        mvc.perform(get(historyPath()).session(applicant)).andExpect(status().isForbidden());
+        mvc.perform(get(historyPath()).session(reviewer)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void theHistoryOfAnApplicationThatDoesNotExistIsNotFound() throws Exception {
+        MockHttpSession coordinator = signIn(mvc, "coordinator", "test-password");
+
+        mvc.perform(get("/api/v1/coordinator/applications/999999/ai-history").session(coordinator))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -301,6 +380,31 @@ class CertificateCheckApiTest {
 
     private String coordinatorPath() {
         return "/api/v1/coordinator/applications/" + id + "/certificate-check";
+    }
+
+    private String historyPath() {
+        return "/api/v1/coordinator/applications/" + id + "/ai-history";
+    }
+
+    /** A coordinator reads the history. Coordinators only see applications that were submitted. */
+    private ResultActions history() throws Exception {
+        MockHttpSession coordinator = signIn(mvc, "coordinator", "test-password");
+        return mvc.perform(get(historyPath()).session(coordinator)).andExpect(status().isOk());
+    }
+
+    private void submitApplication() throws Exception {
+        uploadEverythingElse();
+        mvc.perform(post("/api/v1/applications/" + id + "/submit").session(applicant).with(csrf()))
+                .andExpect(status().isOk());
+    }
+
+    private void removeCertificate(String uploaded) throws Exception {
+        long attachmentId = ((Number) JsonPath.read(uploaded, "$.id")).longValue();
+        mvc.perform(
+                        delete("/api/v1/applications/" + id + "/attachments/" + attachmentId)
+                                .session(applicant)
+                                .with(csrf()))
+                .andExpect(status().isNoContent());
     }
 
     private ResultActions read() throws Exception {
