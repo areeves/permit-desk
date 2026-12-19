@@ -19,6 +19,7 @@ permit-desk/
 │       ├── components/       shared UI
 │       └── api/              client generated from OpenAPI
 ├── evals/                    synthetic cases and AI scoring
+├── demo/                     Playwright demo video recorder
 ├── e2e/                      Playwright tests
 ├── docs/
 ├── compose.yaml
