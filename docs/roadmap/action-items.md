@@ -46,3 +46,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [x] Demo video recorder (`docker compose run --rm record-demo`, see [demo.md](../demo.md))
 - [ ] README with screenshots and a short walkthrough
 - [ ] Notes on how AI was used to build the project
+
+## Later
+
+Not scheduled. See [future considerations](future-considerations.md): role checks on service methods, waking job workers instead of polling, and the admin role.
