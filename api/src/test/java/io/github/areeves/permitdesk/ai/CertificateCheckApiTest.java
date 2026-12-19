@@ -239,7 +239,8 @@ class CertificateCheckApiTest {
         uploadCertificate(textPdf("Insured: Pat Organizer, renewed"));
         submitApplication();
 
-        history().andExpect(jsonPath("$.certificateChecks.length()").value(2))
+        history()
+                .andExpect(jsonPath("$.certificateChecks.length()").value(2))
                 .andExpect(jsonPath(NEWEST + ".status").value("PENDING"))
                 .andExpect(jsonPath(NEWEST + ".retiredAt").doesNotExist())
                 .andExpect(jsonPath(EARLIER + ".status").value("DONE"))

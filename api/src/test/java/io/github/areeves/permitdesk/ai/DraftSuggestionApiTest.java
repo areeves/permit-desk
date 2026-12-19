@@ -222,7 +222,8 @@ class DraftSuggestionApiTest {
 
         // Accepted is what the application held at the check, not what was suggested. Tents matched
         // what was already saved, so it was never checked and is not there.
-        history().andExpect(jsonPath(NEWEST + ".description").value("A run by the river"))
+        history()
+                .andExpect(jsonPath(NEWEST + ".description").value("A run by the river"))
                 .andExpect(jsonPath(NEWEST + ".suggestion.eventName.value").value("River Run"))
                 .andExpect(jsonPath(NEWEST + ".accepted.eventName").value("Complete"))
                 .andExpect(jsonPath(NEWEST + ".accepted.tents").doesNotExist())
