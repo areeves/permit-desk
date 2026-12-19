@@ -14,6 +14,7 @@ final class CertificateText {
     static final String PDF = "application/pdf";
     static final int MAX_PAGES = 10;
     static final int MAX_CHARS = 20_000;
+
     /** Fewer letters than this is a stray mark, not a certificate. */
     static final int MIN_NON_BLANK_CHARS = 20;
 

@@ -12,7 +12,8 @@ class CertificateTextTest {
     void readsTheTextLayerOfAPdf() throws IOException {
         byte[] pdf =
                 CertificatePdfs.withText(
-                        "Certificate of Liability Insurance", "Insured: Example Events Association");
+                        "Certificate of Liability Insurance",
+                        "Insured: Example Events Association");
 
         var text = CertificateText.read(new ByteArrayResource(pdf));
 
@@ -28,7 +29,8 @@ class CertificateTextTest {
 
     @Test
     void aFileThatIsNotAPdfHasNothingToRead() {
-        var text = CertificateText.read(new ByteArrayResource("%PDF-1.4\nnot a real one".getBytes()));
+        var text =
+                CertificateText.read(new ByteArrayResource("%PDF-1.4\nnot a real one".getBytes()));
 
         assertThat(text).isEmpty();
     }
@@ -44,7 +46,8 @@ class CertificateTextTest {
 
         var text = CertificateText.clean(longText);
 
-        assertThat(text).hasValueSatisfying(read -> assertThat(read).hasSize(CertificateText.MAX_CHARS));
+        assertThat(text)
+                .hasValueSatisfying(read -> assertThat(read).hasSize(CertificateText.MAX_CHARS));
     }
 
     @Test

@@ -25,7 +25,16 @@ final class CertificateRules {
     static final BigDecimal MINIMUM_COVERAGE = new BigDecimal("1000000");
 
     private static final Set<String> COMPANY_WORDS =
-            Set.of("the", "inc", "incorporated", "llc", "ltd", "corp", "corporation", "co", "company");
+            Set.of(
+                    "the",
+                    "inc",
+                    "incorporated",
+                    "llc",
+                    "ltd",
+                    "corp",
+                    "corporation",
+                    "co",
+                    "company");
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
     private static final Pattern NOT_ALPHANUMERIC = Pattern.compile("[^\\p{L}\\p{N}]+");
     private static final DateTimeFormatter DAY =
@@ -113,7 +122,8 @@ final class CertificateRules {
     }
 
     private static String normalize(String name) {
-        String plain = MARKS.matcher(Normalizer.normalize(name, Normalizer.Form.NFKD)).replaceAll("");
+        String plain =
+                MARKS.matcher(Normalizer.normalize(name, Normalizer.Form.NFKD)).replaceAll("");
         String lower = plain.toLowerCase(Locale.ROOT).replace("&", " and ");
         String spaced = NOT_ALPHANUMERIC.matcher(lower).replaceAll(" ");
         List<String> words = new ArrayList<>(List.of(spaced.strip().split(" ")));

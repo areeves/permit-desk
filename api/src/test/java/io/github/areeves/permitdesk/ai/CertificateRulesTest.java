@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 class CertificateRulesTest {
 
     private static final String ORGANIZER = "Riverside Arts Council";
+
     /** 18:00 on June 1 in New York, and 22:00 that day in UTC. */
     private static final Instant TEARDOWN_END = Instant.parse("2027-06-01T22:00:00Z");
 

@@ -4,8 +4,8 @@ import java.util.List;
 
 /**
  * Where an application's certificate check stands. {@code status} is NONE before a certificate is
- * uploaded, and UNREADABLE when the file has no text to read. Values and flags are only sent
- * once the status is DONE.
+ * uploaded, and UNREADABLE when the file has no text to read. Values and flags are only sent once
+ * the status is DONE.
  */
 record CertificateCheckView(
         String status, CertificateDetails details, List<CertificateFlag> flags) {
