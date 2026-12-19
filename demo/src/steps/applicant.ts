@@ -4,6 +4,7 @@ import { makeDocument } from '../documents.js';
 import type { EventPlan } from '../event.js';
 import { organizer } from '../people.js';
 import type { Recorder } from '../recorder.js';
+import { isClear, waitForCheck } from './certificate.js';
 
 /** Starts an application and returns its number, read from the address. */
 export async function startApplication(rec: Recorder): Promise<number> {
@@ -147,6 +148,25 @@ export async function attachDocuments(
     });
     await item.getByText('Uploaded', { exact: true }).waitFor();
     await rec.hold(500);
+  }
+}
+
+/**
+ * The certificate check reads the upload in the background, so it is often done by now.
+ * It only warns: a flag never stops the applicant from submitting.
+ */
+export async function showCertificateCheck(rec: Recorder): Promise<void> {
+  const { page } = rec;
+  const documents = page.getByRole('region', { name: 'Documents' });
+  const check = documents.getByRole('heading', { name: 'Certificate check' });
+  await rec.say('The AI also reads the certificate and checks it against the application');
+  await rec.reveal(check);
+  const answer = await waitForCheck(rec, documents);
+  await rec.reveal(check);
+  await rec.hold(2500);
+  if (!isClear(answer)) {
+    await rec.say('Flags are warnings. The applicant can still submit.');
+    await rec.hold(2500);
   }
 }
 

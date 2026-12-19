@@ -39,6 +39,4 @@ Score the model against the synthetic cases in `evals/` when prompts, models or 
 - The model runs in CI, so no secret is needed. Hosted runners are slow (`qwen3.5:4b` took a median of 20 to 29 s per call in December 2026), so keep the CI set small.
 - Undecided, so ask before building: which scores gate the run (found when present, invented when absent, or both), how far below the baseline counts as a failure, and which changed paths start it.
 
-Done before this: every suggestion request and certificate check is kept as history. See [AI integration](ai.md#history). Nothing reads that history for a report yet.
-
-Separate follow-up: the demo recorder (`demo/`) does not show the certificate check yet. Its sample certificate values in `demo/src/documents.ts` should meet the required coverage of $1,000,000.
+Done before this: every suggestion request and certificate check is kept as history. See [AI integration](ai.md#history). Nothing reads that history for a report yet. The demo recorder shows the certificate check; see [demo video](../demo.md#keeping-it-current).
