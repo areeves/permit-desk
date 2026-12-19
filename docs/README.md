@@ -25,3 +25,4 @@
 
 - [Action items](roadmap/action-items.md)
 - [Open questions](roadmap/open-questions.md)
+- [Future considerations](roadmap/future-considerations.md)

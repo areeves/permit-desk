@@ -5,6 +5,7 @@
 | What happens when no routing rule applies? | The coordinator must still choose at least one department. |
 | Should changing documents on resubmission reset approvals? | No. Only the venue, times and routing answers do. |
 | Should coordinators see the history of an application? | Yes, with REV-6. Applicants and reviewers can already. |
+| What can the admin role do? | Nothing yet. Leave it until there is a use, such as managing departments or users. |
 
 ## Decided
 
