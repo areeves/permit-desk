@@ -49,3 +49,16 @@ export function formatSize(bytes: number): string {
 export function formatDateTime(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : 'Not set';
 }
+
+/** A calendar day sent as YYYY-MM-DD, shown the same in every time zone. */
+export function formatDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString(undefined, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  });
+}
+
+export function formatMoney(amount: number): string {
+  return amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+}

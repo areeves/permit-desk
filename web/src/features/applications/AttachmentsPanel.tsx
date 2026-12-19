@@ -16,6 +16,7 @@ import {
   type Requirement,
 } from '../../api/applications';
 import { ApiError } from '../../api/http';
+import CertificateCheckPanel from './CertificateCheckPanel';
 import { errorTargetId } from './errorTarget';
 import { formatDateTime, formatSize } from './labels';
 
@@ -42,7 +43,12 @@ export default function AttachmentsPanel({ application, errors }: Props) {
     queryKey: key,
     queryFn: () => listAttachments(application.id),
   });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+  // An uploaded or removed certificate starts or clears its check.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: key }),
+      queryClient.invalidateQueries({ queryKey: ['certificate-check', application.id] }),
+    ]);
   const upload = useMutation({
     mutationFn: (args: { kind: Requirement['kind']; file: File }) =>
       uploadAttachment(application.id, args.kind, args.file),
@@ -154,6 +160,12 @@ export default function AttachmentsPanel({ application, errors }: Props) {
                     </Button>
                   )}
                 </Stack>
+              )}
+              {item.kind === 'INSURANCE_CERTIFICATE' && (
+                <CertificateCheckPanel
+                  applicationId={application.id}
+                  uploaded={Boolean(item.attachment)}
+                />
               )}
             </Box>
           );

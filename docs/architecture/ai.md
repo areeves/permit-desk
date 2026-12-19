@@ -16,7 +16,7 @@ A public model can be added later as another adapter.
 - Compose runs the official `ollama/ollama` image and pulls the model on first start into a volume. A Compose profile or override lets you leave it out when using the fake.
 - Start with a 4B model such as Qwen3.5 4B, and try 2B. The evaluation set decides. The model name is configuration.
 - Inference on a CPU is slow, so requests run in the background with generous timeouts.
-- No vision at first: Java extracts the text from PDF certificates (Apache PDFBox) and the model reads the text. Scanned documents are not supported yet.
+- No vision at first: Java extracts the text from PDF certificates (Apache PDFBox) and the model reads the text. Scanned documents are not supported yet: they get a clear "could not be read" state.
 - On a Mac, Docker cannot use the Apple GPU. To go faster, run Ollama natively and point `OLLAMA_BASE_URL` at it.
 
 ## Handling

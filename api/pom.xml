@@ -19,6 +19,7 @@
     <java.version>25</java.version>
     <spring-ai.version>2.1.0</spring-ai.version>
     <spotless.version>3.12.0</spotless.version>
+    <pdfbox.version>3.0.5</pdfbox.version>
   </properties>
 
   <dependencies>
@@ -59,6 +60,11 @@
     <dependency>
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-database-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${pdfbox.version}</version>
     </dependency>
     <dependency>
       <groupId>org.postgresql</groupId>

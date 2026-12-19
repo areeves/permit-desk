@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -41,6 +42,7 @@ public class AttachmentService {
     private final AttachmentRepository attachments;
     private final UserService users;
     private final FileStorage storage;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     AttachmentService(
@@ -48,11 +50,13 @@ public class AttachmentService {
             AttachmentRepository attachments,
             UserService users,
             FileStorage storage,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.applications = applications;
         this.attachments = attachments;
         this.users = users;
         this.storage = storage;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -107,6 +111,9 @@ public class AttachmentService {
                 clock.instant(),
                 user);
         attachments.saveAndFlush(attachment);
+        if (kind == AttachmentKind.INSURANCE_CERTIFICATE) {
+            events.publishEvent(new CertificateUploaded(id, contentType));
+        }
 
         afterCompletion(() -> replacedKey.ifPresent(storage::delete), () -> storage.delete(key));
         return AttachmentView.from(attachment);
@@ -119,6 +126,9 @@ public class AttachmentService {
         Attachment attachment = find(id, attachmentId);
         attachments.delete(attachment);
         attachments.flush();
+        if (attachment.getKind() == AttachmentKind.INSURANCE_CERTIFICATE) {
+            events.publishEvent(new CertificateRemoved(id));
+        }
         afterCompletion(() -> storage.delete(attachment.getStorageKey()), () -> {});
     }
 
@@ -132,6 +142,19 @@ public class AttachmentService {
     public Download downloadForStaff(long id, long attachmentId) {
         applications.findForStaff(id);
         return contentsOf(id, attachmentId);
+    }
+
+    /** The certificate of insurance, for background work that has no signed-in user to check. */
+    @Transactional(readOnly = true)
+    public Optional<Download> certificateForBackgroundWork(long id) {
+        return attachments
+                .findByApplicationIdAndKind(id, AttachmentKind.INSURANCE_CERTIFICATE)
+                .map(this::downloadOf);
+    }
+
+    private Download downloadOf(Attachment attachment) {
+        Resource file = storage.open(attachment.getStorageKey());
+        return new Download(AttachmentView.from(attachment), file);
     }
 
     private Download contentsOf(long id, long attachmentId) {

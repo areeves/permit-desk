@@ -36,7 +36,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [x] Synthetic data set and scoring script
 - [x] Fix empty answers from the local model, measured with the scoring script
 - [x] Draft from description (APP-2, AI-1)
-- [ ] Certificate check (AI-2)
+- [x] Certificate check (AI-2)
 - [ ] Store suggested and accepted values
 - [ ] Evaluation gate in CI
 

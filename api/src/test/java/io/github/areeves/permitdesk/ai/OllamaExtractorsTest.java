@@ -86,7 +86,7 @@ class OllamaExtractorsTest {
                                 "http://127.0.0.1:" + server.getAddress().getPort(),
                                 "test-model",
                                 Duration.ofSeconds(2)),
-                        new CityProperties("Testville"));
+                        new CityProperties("Testville", ZoneOffset.UTC));
         drafts =
                 config.draftExtractor(
                         client, Clock.fixed(Instant.parse("2030-03-04T12:00:00Z"), ZoneOffset.UTC));
