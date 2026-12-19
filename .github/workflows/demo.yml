@@ -25,7 +25,7 @@ jobs:
       - run: docker compose build record-demo
       # --no-deps: the web app is already up, and Ollama is not needed with the fake provider.
       - run: docker compose run --rm --no-deps record-demo
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: demo-video
