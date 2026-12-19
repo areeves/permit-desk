@@ -30,6 +30,8 @@ Open <http://localhost:3000> and sign in as `applicant@example.com` with the pas
 | Fix Java formatting | `cd api && mvn spotless:apply` | JDK 25, Maven |
 | Web dev server | `cd web && npm ci && npm run dev` | Node 24, a running API |
 | Score the local models | `docker compose run --rm evals` | Docker |
+| Record the demo video | `docker compose run --rm record-demo` | Docker |
+| Demo checks | `cd demo && npm ci && npm run typecheck && npm run format:check && npm test` | Node 24 |
 | Web checks | `cd web && npm run lint && npm run format:check && npm test && npm run build` | Node 24 |
 
 The web dev server expects the API on port 8080. To run it, start a PostgreSQL with database, user and password `permitdesk`, then `cd api && mvn spring-boot:run`.
