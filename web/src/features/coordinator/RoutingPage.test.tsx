@@ -57,6 +57,8 @@ const waiting: RoutingDetail = {
 function renderPage(routes: Parameters<typeof stubApi>[0]) {
   const calls = stubApi({
     'GET /api/v1/coordinator/applications/7/history': () => Response.json([]),
+    'GET /api/v1/coordinator/applications/7/certificate-check': () =>
+      Response.json({ status: 'NONE', details: null, flags: [] }),
     ...routes,
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

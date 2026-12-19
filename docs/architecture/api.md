@@ -34,6 +34,9 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 | `GET /applications/{id}/draft-suggestions` | the latest suggestions for a draft: `status` (`NONE`, `PENDING`, `DONE` or `FAILED`), the values, and `unchecked`, the fields a person has not checked yet |
 | `POST /applications/{id}/draft-suggestions` | ask for suggestions from a description (`{"description": "...", "timeZone": "America/New_York"}`); answers 202 and the work runs in the background. 409 unless a draft, or while a request is running or suggestions are unchecked |
 | `POST /applications/{id}/draft-suggestions/checked` | record that fields were checked (`{"id": 5, "fields": ["tents"]}`); 409 if those suggestions were replaced |
+| `GET /applications/{id}/certificate-check` | the check of the uploaded certificate of insurance: `status` (`NONE`, `PENDING`, `DONE`, `FAILED` or `UNREADABLE`) and, once `DONE`, the values read and the `flags` |
+| `POST /applications/{id}/certificate-check` | run a failed check again; answers 202. 409 unless the check failed |
+| `GET /coordinator/applications/{id}/certificate-check` | the same check for a coordinator. Reviewers have no route to it |
 
 Status codes: 404 for an application the caller does not own, 409 for a stale `version` or a change the workflow does not allow, 422 with an `errors` map (field name to message) when a submission is incomplete, 413 for a file over 10 MB, 415 for a file that is not a PDF, PNG or JPEG.
 

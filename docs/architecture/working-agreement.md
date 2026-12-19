@@ -31,15 +31,14 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: certificate check (AI-2)
+## Next slice: store suggested and accepted values
 
-Read the uploaded certificate of insurance and flag one that expires before teardown ends, names a different organizer or has less than the required coverage. The model extracts the values; Java compares them.
+`draft_suggestion` holds only the latest request for an application, and `certificate_check` holds only the check of the current certificate. Keep earlier suggestions and what a person accepted or changed, so quality can be measured against real use.
 
-- Follow the draft suggestions for the background work: a table that is also the job queue, a scheduled worker, and a page that announces pending, done and failed.
-- Text comes from the PDF with Apache PDFBox. Scanned PDFs, PNGs and JPEGs have no text yet, so they need a clear "could not read this" state.
-- `qwen3.5:4b` on hosted runners, December 2026: 30 of 30 values found, none invented, median 20 to 29 s per call.
-- Undecided, so ask before building: the required coverage amount, who sees the flags, and whether a flag can stop a submission.
+- Decide first, and ask before building: what is kept (values only, or also the source text), for how long, and who can read it.
+- Both tables are also the job queues. Keep that: the worker picks the oldest `PENDING` row.
+- A request must not overwrite its predecessor's result. `CertificateCheckService.request` and `DraftSuggestionService.replace` each delete the old row first, which is what this slice should replace.
 
-- Update the demo recorder (`demo/`) to show the check, and revisit the sample certificate values in `demo/src/documents.ts` once the required coverage is decided.
+After that, the evaluation gate in CI.
 
-After that, "store suggested and accepted values". `draft_suggestion` holds only the latest request for an application, so that slice needs to keep earlier ones.
+Separate follow-up: the demo recorder (`demo/`) does not show the certificate check yet. Its sample certificate values in `demo/src/documents.ts` should meet the required coverage of $1,000,000.

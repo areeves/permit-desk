@@ -11,6 +11,18 @@ AI reduces typing and checking. It never decides.
 
 AI-2 flags a certificate that expires before teardown ends, names a different organizer, or has less than the required coverage. The model extracts the values; Java code compares them.
 
+AI-2 rules:
+
+- The required coverage is $1,000,000 for every event.
+- A flag is a warning. It never stops a submission, and nothing is approved or rejected because of it.
+- The applicant and the coordinator see the check. Reviewers do not.
+- A check starts when a certificate is uploaded and is replaced when a new one is uploaded. A failed check can be run again.
+- Only PDFs with a text layer are read. A scan or photo shows "could not be read", and a person reads the certificate. Submitting is still allowed.
+- A value the model could not find is flagged for a person to check by hand.
+- Names are equal once case, accents, punctuation and words such as "Inc" and "LLC" are set aside. Anything else is flagged as a different organizer.
+- "Expires before teardown ends" compares the expiry day with the day teardown ends in the city's time zone (`CITY_TIME_ZONE`, UTC by default).
+- Flags are worked out each time they are shown, so fixing the organizer or the teardown time on the application clears them.
+
 For AI-1, relative dates such as "tomorrow" resolve in the applicant's time zone. The browser sends its IANA time zone with the draft request, the server validates it and falls back to UTC, and the draft form shows which time zone will be sent. Deadlines and permit validity do not use the browser's time zone.
 
 ## Rules

@@ -22,6 +22,7 @@ import {
 import type { Status } from '../../api/applications';
 import EventFacts from '../../components/EventFacts';
 import { formatDateTime, reviewStatusLabels, statusLabels } from '../applications/labels';
+import CertificateCheckSection from './CertificateCheckSection';
 import CoordinatorHistory from './CoordinatorHistory';
 import PermitSection from './PermitSection';
 
@@ -68,6 +69,7 @@ function Routing({ detail }: { detail: RoutingDetail }) {
       </Typography>
       <EventFacts application={application} />
       <Clashes clashes={detail.clashes} status={application.status} />
+      <CertificateCheckSection applicationId={application.id} />
       {waiting ? (
         <section aria-labelledby="routing-heading">
           <Typography id="routing-heading" component="h3" variant="h6">
