@@ -15,7 +15,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Checks of certificates of insurance. The model's values are stored as read; flags are compared
- * again each time they are shown, so fixing the application clears them.
+ * again each time they are shown, so fixing the application clears them. Every check is kept. The
+ * one that is not retired is the current one.
  */
 @Service
 class CertificateCheckService {
@@ -49,12 +50,21 @@ class CertificateCheckService {
         return view(applications.findForStaff(applicationId));
     }
 
+    /** Every check for the application, newest first, for a coordinator. */
+    @Transactional(readOnly = true)
+    List<CertificateCheckRecord> history(long applicationId) {
+        applications.findForStaff(applicationId);
+        return jobs.findByApplicationIdOrderByIdDesc(applicationId).stream()
+                .map(this::recordOf)
+                .toList();
+    }
+
     /** Puts a check that failed back in the queue. */
     @Transactional
     CertificateCheckView retry(String email, long applicationId) {
         ApplicationView application = applications.findOwned(email, applicationId);
         CertificateCheckJob job =
-                jobs.findByApplicationId(applicationId)
+                jobs.findByApplicationIdAndRetiredAtIsNull(applicationId)
                         .orElseThrow(() -> conflict("There is no check to repeat."));
         if (job.getStatus() != Status.FAILED) {
             throw conflict("Only a check that failed can be repeated.");
@@ -63,30 +73,34 @@ class CertificateCheckService {
         return view(application);
     }
 
-    /** A new certificate replaces the old one's check, so its late result cannot land on it. */
+    /**
+     * A new certificate retires the old one's check, so its late result cannot land on the new
+     * certificate. The old check stays as history.
+     */
     @Transactional
     void request(long applicationId, String contentType) {
-        jobs.findByApplicationId(applicationId).ifPresent(jobs::delete);
-        jobs.flush();
+        retireCurrent(applicationId);
         Status status = CertificateText.isPdf(contentType) ? Status.PENDING : Status.UNREADABLE;
         jobs.save(new CertificateCheckJob(applicationId, status, clock.instant()));
     }
 
+    /** The certificate was removed, so there is nothing left to check. */
     @Transactional
-    void discardFor(long applicationId) {
-        jobs.findByApplicationId(applicationId).ifPresent(jobs::delete);
+    void retireFor(long applicationId) {
+        retireCurrent(applicationId);
     }
 
     /** The oldest check waiting to run. */
     @Transactional(readOnly = true)
     Optional<CertificateCheckJob> nextPending() {
-        return jobs.findFirstByStatusOrderByIdAsc(Status.PENDING);
+        return jobs.findFirstByStatusAndRetiredAtIsNullOrderByIdAsc(Status.PENDING);
     }
 
     @Transactional
-    void complete(long jobId, AiResult<CertificateDetails> result) {
+    void complete(long jobId, String sourceText, AiResult<CertificateDetails> result) {
         String details = json.writeValueAsString(result.value());
-        jobs.findForUpdate(jobId).ifPresent(job -> job.succeed(details, result.call()));
+        Optional<CertificateCheckJob> job = jobs.findForUpdate(jobId);
+        job.ifPresent(found -> found.succeed(details, sourceText, result.call()));
     }
 
     @Transactional
@@ -99,13 +113,32 @@ class CertificateCheckService {
         jobs.findForUpdate(jobId).ifPresent(CertificateCheckJob::fail);
     }
 
+    /** Drops a check that has nothing to check. It never ran, so there is nothing to keep. */
     @Transactional
     void discard(long jobId) {
         jobs.findForUpdate(jobId).ifPresent(jobs::delete);
     }
 
+    /**
+     * A check that has not run yet is dropped: it has nothing to keep, and a worker that is already
+     * reading it then finds nothing to write to. Any other check is retired and stays as history.
+     * The change is flushed so that it reaches the database before a new check is inserted.
+     */
+    private void retireCurrent(long applicationId) {
+        jobs.findByApplicationIdAndRetiredAtIsNull(applicationId).ifPresent(this::retire);
+        jobs.flush();
+    }
+
+    private void retire(CertificateCheckJob job) {
+        if (job.getStatus() == Status.PENDING) {
+            jobs.delete(job);
+            return;
+        }
+        job.retire(clock.instant());
+    }
+
     private CertificateCheckView view(ApplicationView application) {
-        return jobs.findByApplicationId(application.id())
+        return jobs.findByApplicationIdAndRetiredAtIsNull(application.id())
                 .map(job -> viewOf(job, application))
                 .orElseGet(CertificateCheckView::none);
     }
@@ -114,7 +147,7 @@ class CertificateCheckService {
         if (job.getStatus() != Status.DONE) {
             return CertificateCheckView.waiting(job.getStatus().name());
         }
-        CertificateDetails details = json.readValue(job.getDetails(), CertificateDetails.class);
+        CertificateDetails details = detailsOf(job);
         List<CertificateFlag> flags =
                 CertificateRules.flags(
                         details,
@@ -122,6 +155,21 @@ class CertificateCheckService {
                         application.teardownEnd(),
                         city.timeZone());
         return new CertificateCheckView(Status.DONE.name(), details, flags);
+    }
+
+    private CertificateCheckRecord recordOf(CertificateCheckJob job) {
+        return new CertificateCheckRecord(
+                job.getId(),
+                job.getStatus().name(),
+                job.getCreatedAt(),
+                job.getRetiredAt(),
+                job.getSourceText(),
+                job.getDetails() == null ? null : detailsOf(job),
+                job.call());
+    }
+
+    private CertificateDetails detailsOf(CertificateCheckJob job) {
+        return json.readValue(job.getDetails(), CertificateDetails.class);
     }
 
     private static ResponseStatusException conflict(String message) {

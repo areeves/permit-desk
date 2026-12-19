@@ -37,7 +37,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [x] Fix empty answers from the local model, measured with the scoring script
 - [x] Draft from description (APP-2, AI-1)
 - [x] Certificate check (AI-2)
-- [ ] Store suggested and accepted values
+- [x] Store suggested and accepted values
 - [ ] Evaluation gate in CI
 
 ## M5: Portfolio polish

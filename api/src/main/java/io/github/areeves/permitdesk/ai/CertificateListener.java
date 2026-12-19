@@ -22,6 +22,6 @@ class CertificateListener {
 
     @EventListener
     void on(CertificateRemoved event) {
-        checks.discardFor(event.applicationId());
+        checks.retireFor(event.applicationId());
     }
 }

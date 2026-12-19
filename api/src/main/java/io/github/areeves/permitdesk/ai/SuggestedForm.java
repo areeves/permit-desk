@@ -5,8 +5,11 @@ import io.github.areeves.permitdesk.application.EventType;
 import io.github.areeves.permitdesk.venue.Venue;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -59,6 +62,31 @@ record SuggestedForm(
         add(fields, "tents", tents, saved.tents());
         add(fields, "openFlame", openFlame, saved.openFlame());
         return fields;
+    }
+
+    /** What the application holds for each of the named form fields, by field name. */
+    static Map<String, Object> savedValues(ApplicationView saved, Collection<String> fields) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (String field : fields) {
+            values.put(field, savedValue(saved, field));
+        }
+        return values;
+    }
+
+    private static Object savedValue(ApplicationView saved, String field) {
+        return switch (field) {
+            case "eventName" -> saved.eventName();
+            case "eventType" -> saved.eventType();
+            case "venueId" -> saved.venueId();
+            case "expectedAttendance" -> saved.expectedAttendance();
+            case "roadClosure" -> saved.roadClosure();
+            case "alcohol" -> saved.alcohol();
+            case "foodVendors" -> saved.foodVendors();
+            case "amplifiedSound" -> saved.amplifiedSound();
+            case "tents" -> saved.tents();
+            case "openFlame" -> saved.openFlame();
+            default -> throw new IllegalArgumentException("Not a suggested field: " + field);
+        };
     }
 
     private static void add(
