@@ -7,9 +7,28 @@
 | Unit | JUnit | routing, transitions, certificate comparisons |
 | Integration | Spring Boot Test, Testcontainers | API, authorization, migrations |
 | Frontend | Vitest, Testing Library | components and forms |
-| End to end | Playwright, axe | the main path and automated accessibility checks |
+| End to end | Playwright, axe | the main path and automated accessibility checks, see [below](#end-to-end-and-accessibility) |
 
 Automated accessibility checks catch only some problems, so main screens also get a manual pass.
+
+## End to end and accessibility
+
+`e2e/` drives the running app in Chromium, with the fake AI provider, and scans each main screen with axe.
+
+- **Run it:** `AI_PROVIDER=fake docker compose up --build --detach --wait web`, then `docker compose run --rm e2e`. Results and `summary.md` go to `e2e/out/`.
+- **Flows covered:**
+  - Sign-in: the page, a refused sign-in announced as an alert, and signing in by keyboard alone.
+  - An applicant's refused submit: the list of problems takes focus, and a link in it moves focus to its control.
+  - An applicant describes an event, attaches documents and submits.
+  - The coordinator routes the application to departments.
+  - A reviewer sees it in their queue and approves it.
+- **Not yet covered:** issuing the permit and the applicant's view of the outcome.
+- **Shared steps:** the sign-in and applicant steps, and the sample people, event and documents, come from the demo recorder in `demo/src`. The tests run them without pauses and without the caption bar. The coordinator and reviewer tests have short drivers of their own, because they scan the screen between steps.
+- **What fails the run:** serious and critical axe findings, from the WCAG 2.0 to 2.2 A and AA rules. Axe's best-practice rules also run. Moderate and minor findings, and rules axe could not decide, are listed in the summary and do not fail it.
+- **The summary:** `summary.md` is added to the run's page in GitHub as lists. It ends with what the run does not cover, which is also what the manual accessibility pass is for.
+- **When it runs:** the `E2E` workflow runs on request and on pull requests that change `web/`, `demo/`, `e2e/` or `compose.yaml`. The checks that need no running app (types, format, and the unit tests of the report) run in the `e2e` job of CI on every pull request. A failed run attaches traces and screenshots as `e2e-results`.
+- **Versions:** `@playwright/test` in `e2e/package.json`, `playwright` in `demo/package.json` and the image tag in both Dockerfiles must match. Dependabot is told to leave them alone.
+- **Data:** the tests use the seeded demo accounts. The event date is random, so a database that already holds earlier runs is fine.
 
 ## AI evaluation
 
@@ -24,4 +43,4 @@ Automated accessibility checks catch only some problems, so main screens also ge
 
 ## CI (GitHub Actions)
 
-On every pull request: format and lint (Spotless, ESLint, Prettier), build, tests, and a Compose smoke test, and the checks for the demo recorder. A separate workflow records the demo video with the fake AI provider; see [demo.md](../demo.md). Dependabot proposes updates. Code scanning is turned on in the repository settings. AI review comments on pull requests are advisory; a person approves.
+On every pull request: format and lint (Spotless, ESLint, Prettier), build, tests, and a Compose smoke test, and the checks for the demo recorder and the end-to-end package. A separate workflow records the demo video with the fake AI provider; see [demo.md](../demo.md). Another runs the end-to-end tests; see [above](#end-to-end-and-accessibility). Dependabot proposes updates. Code scanning is turned on in the repository settings. AI review comments on pull requests are advisory; a person approves.

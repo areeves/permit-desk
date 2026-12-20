@@ -21,12 +21,21 @@ updates:
       - dependency-name: playwright
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+    ignore:
+      # Move Playwright by hand, together with the image tag in e2e/Dockerfile and the demo's.
+      - dependency-name: "@playwright/test"
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
   - package-ecosystem: docker
-    directories: [/api, /web, /demo]
+    directories: [/api, /web, /demo, /e2e]
     schedule:
       interval: weekly
     ignore:
@@ -37,5 +46,5 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: node
         update-types: ["version-update:semver-major"]
-      # Same reason: the image must match the playwright version in demo/package.json.
+      # Same reason: the image must match the playwright version in demo/package.json and e2e/package.json.
       - dependency-name: mcr.microsoft.com/playwright

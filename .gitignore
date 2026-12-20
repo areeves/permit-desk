@@ -33,3 +33,7 @@ evals/reports/*
 # Demo video output
 demo/out/*
 !demo/out/.gitkeep
+
+# End-to-end test results
+e2e/out/*
+!e2e/out/.gitkeep
