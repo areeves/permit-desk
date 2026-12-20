@@ -1,0 +1,109 @@
+name: Evals
+
+# Scores the local model on the small set in evals/ci-set.json and reports the result. It never
+# fails on a score. The report is on the summary page of the run, with the recorded baseline
+# beside each score, and the text reports are attached as eval-reports. The run fails only if it
+# cannot run at all, for example when the model cannot be pulled.
+#
+# It runs when prompts, model settings, extraction code or the evaluation itself change, and on
+# demand. The model is the one Compose uses, so no secret is needed.
+#
+# To record a new baseline, start this workflow from the Actions tab with "record_baseline" ticked
+# (the workflow must be on the default branch), or, in a draft pull request, temporarily change
+# the RECORD line below to 'true'. It runs the set five times and shows the median on the summary
+# page, which goes into evals/baseline.json.
+on:
+  workflow_dispatch:
+    inputs:
+      record_baseline:
+        description: Record a new baseline instead of checking against the current one
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - api/src/main/resources/prompts/**
+      - api/src/main/resources/application.yaml
+      - api/src/main/java/io/github/areeves/permitdesk/ai/Ollama*.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/StrictOutputConverter.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/DraftExtractor.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/DraftSuggestion.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/CertificateExtractor.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/CertificateDetails.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/Extracted.java
+      - api/src/test/java/io/github/areeves/permitdesk/ai/EvaluationRun.java
+      - api/src/test/java/io/github/areeves/permitdesk/ai/evals/**
+      - evals/**
+      - .github/workflows/evals.yml
+  push:
+    branches: [main]
+    paths:
+      - api/src/main/resources/prompts/**
+      - api/src/main/resources/application.yaml
+      - api/src/main/java/io/github/areeves/permitdesk/ai/Ollama*.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/StrictOutputConverter.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/DraftExtractor.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/DraftSuggestion.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/CertificateExtractor.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/CertificateDetails.java
+      - api/src/main/java/io/github/areeves/permitdesk/ai/Extracted.java
+      - api/src/test/java/io/github/areeves/permitdesk/ai/EvaluationRun.java
+      - api/src/test/java/io/github/areeves/permitdesk/ai/evals/**
+      - evals/**
+      - .github/workflows/evals.yml
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODEL: qwen3.5:4b
+      RECORD: ${{ inputs.record_baseline && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Start Ollama
+        run: |
+          # The image version is the one Compose uses.
+          image="$(awk '/image: ollama\/ollama/ { print $2; exit }' compose.yaml)"
+          docker run --detach --name ollama --publish 11434:11434 "$image"
+          for _ in $(seq 1 30); do
+            curl -fsS http://localhost:11434/api/version && break
+            sleep 2
+          done
+      - name: Pull the model
+        run: |
+          reply="$(curl -fsS http://localhost:11434/api/pull -d "{\"model\":\"$MODEL\",\"stream\":false}")"
+          case "$reply" in
+            *'"success"'*) ;;
+            *) echo "Could not pull $MODEL: $reply" >&2; exit 1 ;;
+          esac
+      - name: Score the model
+        if: env.RECORD != 'true'
+        run: EVAL_SET=ci EVAL_BASELINE=evals/baseline.json evals/run.sh "$MODEL"
+      - name: Record a baseline
+        if: env.RECORD == 'true'
+        run: evals/record-baseline.sh "$MODEL" 5
+      - name: Write the summary page
+        if: always()
+        # Nothing to show if the run stopped before it wrote a report.
+        run: cat api/target/evals/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-reports
+          path: |
+            api/target/evals/*.txt
+            api/target/evals/*.md
+            api/target/evals/*.json
+            api/target/evals/runs/*.json
+            evals/baseline.json
+          if-no-files-found: warn
+      - if: failure()
+        run: docker logs ollama | tail -50

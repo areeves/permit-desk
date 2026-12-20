@@ -2,6 +2,7 @@ package io.github.areeves.permitdesk.ai;
 
 import io.github.areeves.permitdesk.ai.evals.Evaluation;
 import io.github.areeves.permitdesk.common.CityProperties;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -26,6 +27,12 @@ class EvaluationRun {
 
         var drafts = config.draftExtractor(client, clock);
         var certificates = config.certificateExtractor(client);
-        Evaluation.run(model, drafts, certificates);
+        Evaluation.run(model, drafts, certificates, path("evals.set"), path("evals.baseline"));
+    }
+
+    /** A file named by a system property, or null when the property is missing or empty. */
+    private static Path path(String property) {
+        var value = System.getProperty(property, "");
+        return value.isBlank() ? null : Path.of(value);
     }
 }
