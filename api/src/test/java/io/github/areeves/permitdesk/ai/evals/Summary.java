@@ -10,7 +10,9 @@ final class Summary {
 
     private Summary() {}
 
-    /** @param baseline the recorded scores to show beside the run's, or null for none */
+    /**
+     * @param baseline the recorded scores to show beside the run's, or null for none
+     */
     static String render(
             String model, long seconds, Scorer drafts, Scorer certificates, Baseline baseline) {
         var out = new StringBuilder();

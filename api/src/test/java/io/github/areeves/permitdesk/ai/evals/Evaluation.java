@@ -68,8 +68,7 @@ public final class Evaluation {
 
         var recorded = baseline == null ? null : Baseline.load(baseline);
         var summary =
-                Summary.render(
-                        model, took.toSeconds(), draftScores, certificateScores, recorded);
+                Summary.render(model, took.toSeconds(), draftScores, certificateScores, recorded);
         Files.writeString(dir.resolve(name + ".md"), summary);
     }
 

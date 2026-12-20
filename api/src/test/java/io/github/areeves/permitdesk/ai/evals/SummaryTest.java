@@ -13,8 +13,9 @@ class SummaryTest {
 
     private final Baseline baseline =
             new Baseline("m", new Baseline.Scores(70, 0), new Baseline.Scores(100, 10));
-    private final EvalCase test =
-            new EvalCase("case", "text", Map.of("insuredName", "Gull Park Friends"), List.of());
+    private final Map<String, Object> expected =
+            Map.of("insuredName", "Gull Park Friends", "coverageAmount", 1000000);
+    private final EvalCase test = new EvalCase("case", "text", expected, List.of());
     private final Scorer drafts = new Scorer();
     private final Scorer certificates = new Scorer();
 
