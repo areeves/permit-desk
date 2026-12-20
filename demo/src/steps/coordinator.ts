@@ -1,9 +1,11 @@
 import type { Locator } from 'playwright';
 import type { Recorder } from '../recorder.js';
+import { waitForCheck } from './certificate.js';
 
 /**
- * Opens the submitted application from the queue and sends it to the departments the rules
- * suggested. Returns their names, because the reviewers to sign in as depend on them.
+ * Opens the submitted application from the queue, shows its certificate check, and sends it to
+ * the departments the rules suggested. Returns their names, because the reviewers to sign in as
+ * depend on them.
  */
 export async function routeApplication(rec: Recorder, id: number): Promise<string[]> {
   const { page } = rec;
@@ -11,6 +13,8 @@ export async function routeApplication(rec: Recorder, id: number): Promise<strin
   await page.getByRole('table', { name: 'Applications waiting for routing' }).waitFor();
   await rec.hold(2000);
   await rec.click(page.locator(`a[href="/applications/${id}"]`));
+
+  await readCertificateCheck(rec);
 
   await rec.say('Routing rules suggest departments, and say why. The coordinator confirms.');
   const departments = page.getByRole('region', {
@@ -28,6 +32,17 @@ export async function routeApplication(rec: Recorder, id: number): Promise<strin
   await page.getByRole('region', { name: 'Department reviews' }).waitFor();
   await rec.hold(1800);
   return chosen;
+}
+
+/** The coordinator sees the same check the applicant saw. It informs the decision, not makes it. */
+async function readCertificateCheck(rec: Recorder): Promise<void> {
+  const section = rec.page.getByRole('region', { name: 'Certificate check' });
+  await section.waitFor();
+  await rec.say('The coordinator sees the check too. A person still reads the certificate.');
+  await rec.reveal(section);
+  await waitForCheck(rec, section);
+  await rec.reveal(section);
+  await rec.hold(3000);
 }
 
 /** The department names with a ticked box, without the "(suggested: ...)" reasons. */

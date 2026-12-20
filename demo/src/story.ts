@@ -9,6 +9,7 @@ import {
   askForSuggestions,
   checkSuggestions,
   fillDetails,
+  showCertificateCheck,
   showOutcome,
   startApplication,
   submit,
@@ -30,6 +31,7 @@ export async function tellStory(rec: Recorder, browser: Browser, plan: EventPlan
   await checkSuggestions(rec, plan);
   await fillDetails(rec, plan);
   await attachDocuments(rec, plan, browser);
+  await showCertificateCheck(rec);
   await submit(rec);
   await signOut(rec);
 

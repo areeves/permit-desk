@@ -43,7 +43,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 ## M5: Portfolio polish
 
 - [ ] End-to-end and accessibility tests, manual accessibility pass
-- [x] Demo video recorder (`docker compose run --rm record-demo`, see [demo.md](../demo.md))
+- [x] Demo video recorder, including the certificate check (`docker compose run --rm record-demo`, see [demo.md](../demo.md))
 - [ ] README with screenshots and a short walkthrough
 - [ ] Notes on how AI was used to build the project
 

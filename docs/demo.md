@@ -1,6 +1,6 @@
 # Demo video
 
-A script records the happy path as a video: an applicant describes an event, the AI suggests the details, the coordinator routes it, every department approves, and the permit is issued.
+A script records the happy path as a video: an applicant describes an event, the AI suggests the details, the AI checks the insurance certificate, the coordinator routes it, every department approves, and the permit is issued.
 
 ## Record it
 
@@ -18,6 +18,7 @@ docker compose run --rm record-demo
 
 - Before recording, the script pulls the model and runs an unrecorded practice request, so the recording never includes a model load.
 - The real wait is recorded with an on-screen timer, then sped up so it lasts about 4 seconds. Short waits are left alone.
+- The certificate check runs in the background after the upload, so it is usually done by the time the video shows it. The video shows it twice: to the applicant before submitting, and to the coordinator before routing. If the check cannot read the certificate, the script stops with the page's message.
 - For a quick, canned run, use `AI_PROVIDER=fake docker compose run --rm record-demo`. The result is instant, so it suits CI, not the final cut.
 
 ## Settings
@@ -47,7 +48,13 @@ cd demo && npm ci && npm run typecheck && npm run format:check && npm test
 
 ## Keeping it current
 
-The sample certificate of insurance in `demo/src/documents.ts` uses placeholder coverage. When the certificate check (AI-2) lands, show it in the video and revisit that value once the required coverage is decided.
+Three things must agree, or the video shows warnings it should not:
+
+- The sample certificate in `demo/src/documents.ts` names the organizer in `demo/src/people.ts` and carries the required coverage, $1,000,000. If the rule in [AI assistance](features/ai-assistance.md) changes, change this value too.
+- The fake provider's canned certificate (`FakeCertificateExtractor` in the API) insures the same organizer and covers any date. A test checks that it raises no flags for that organizer. Without it, a fake run would show a "different organizer" warning.
+- The captions in `demo/src/steps/` say that flags are warnings. Revisit them if the check ever starts to block anything.
+
+When another feature changes what the happy path shows, add its step to `demo/src/story.ts` in the same pull request.
 
 ## Ideas not built yet
 
