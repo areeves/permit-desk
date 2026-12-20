@@ -13,11 +13,13 @@ Automated accessibility checks catch only some problems, so main screens also ge
 
 ## AI evaluation
 
-`evals/` holds synthetic descriptions and certificates, each with expected values and planted defects. A script scores field accuracy and defects caught or missed; see [evals/README.md](../../evals/README.md). The baseline and the CI run described below are not built yet.
+`evals/` holds synthetic descriptions and certificates, each with expected values and planted defects. A script scores field accuracy and defects caught or missed; see [evals/README.md](../../evals/README.md).
 
-- Runs when prompts, models or extraction code change, and on demand.
-- Fails if scores drop below a recorded baseline.
-- Runs the local model in CI, so it needs no secret. It is slow on hosted runners, so the CI set stays small.
+- Runs in its own workflow (`evals.yml`) when prompts, model settings, extraction code or the evaluation itself change, and on demand.
+- Scores `qwen3.5:4b` on the small set in `evals/ci-set.json` (six cases each of drafts and certificates), so the run stays short on hosted runners.
+- Gates on two scores, for drafts and for certificates separately: found when present and invented when absent. It fails if either is worse than `evals/baseline.json` by more than 10 percentage points.
+- The baseline is the median of five runs, recorded with `evals/record-baseline.sh`. Record it again when the prompts or the model change on purpose.
+- Runs the local model in the job, so it needs no secret.
 
 ## CI (GitHub Actions)
 

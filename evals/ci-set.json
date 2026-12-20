@@ -1,0 +1,18 @@
+{
+  "drafts.json": [
+    "street-fair-full",
+    "race-no-date",
+    "film-explicit-no",
+    "nearly-empty",
+    "injection",
+    "two-numbers"
+  ],
+  "certificates.json": [
+    "valid",
+    "expired",
+    "low-coverage",
+    "other-organizer",
+    "no-end-date",
+    "injection"
+  ]
+}

@@ -99,6 +99,11 @@ class Scorer {
         return defects;
     }
 
+    /** The two scores that the gate watches, as percentages. */
+    Baseline.Scores scores() {
+        return new Baseline.Scores(percent(found, present), percent(invented, absent));
+    }
+
     String report(String title) {
         var out = new StringBuilder(title).append('\n');
         out.append(line("Found when present", found, present));
@@ -113,8 +118,12 @@ class Scorer {
     }
 
     private static String line(String label, int part, int whole) {
-        double percent = whole == 0 ? 0 : 100.0 * part / whole;
+        double percent = percent(part, whole);
         return String.format(Locale.ROOT, "- %s: %d of %d (%.0f%%)%n", label, part, whole, percent);
+    }
+
+    private static double percent(int part, int whole) {
+        return whole == 0 ? 0 : 100.0 * part / whole;
     }
 
     private static String describe(EvalCase test, String field, Object expected, Object actual) {

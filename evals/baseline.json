@@ -1,0 +1,6 @@
+{
+  "model": "qwen3.5:4b",
+  "allowedDrop": 10,
+  "drafts": { "found": 0, "invented": 100 },
+  "certificates": { "found": 0, "invented": 100 }
+}

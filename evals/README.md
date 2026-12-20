@@ -46,3 +46,30 @@ evals/run.sh qwen3.5:2b qwen3.5:4b
 ```
 
 This saves reports in `api/target/evals/`. The scoring logic has ordinary unit tests, which need no model.
+
+## The gate in CI
+
+The `Evals` workflow scores `qwen3.5:4b` on a small set of cases, listed by id in `ci-set.json`, and fails if a score falls below `baseline.json`. Drafts and certificates are judged separately, on two scores each:
+
+- **Found when present** must not be more than `allowedDrop` points (10) below the baseline.
+- **Invented when absent** must not be more than `allowedDrop` points above the baseline.
+
+It starts when prompts, model settings, extraction code, `evals/` or the workflow change. The paths are listed in `.github/workflows/evals.yml`.
+
+To run the same check yourself:
+
+```sh
+EVAL_SET=ci EVAL_BASELINE=evals/baseline.json evals/run.sh qwen3.5:4b
+```
+
+### Recording the baseline
+
+Record it again when a prompt or model change is meant to move the scores:
+
+```sh
+evals/record-baseline.sh
+```
+
+This runs the CI set five times and writes the median of each score to `baseline.json`. It needs `jq`. Or start the `Evals` workflow by hand with "record_baseline" ticked, and copy the printed result into `baseline.json`.
+
+With six cases per kind, one wrong field moves a score by several points. That is why the allowed drop is 10 points and not 1.

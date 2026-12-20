@@ -31,14 +31,14 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: evaluation gate in CI
+## Next slice: end-to-end and accessibility tests
 
-Score the model against the synthetic cases in `evals/` when prompts, models or extraction code change, and fail the run if scores fall below a recorded baseline. See [testing and CI](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md).
+Test the main path in a browser and scan each main screen for accessibility problems. See [testing and CI](testing-and-ci.md) and the [quality targets](overview.md#quality-targets).
 
-- Record the baseline first. Results vary between runs of the same model, so take several runs before choosing a number.
-- The model runs in CI, so no secret is needed. Hosted runners are slow (`qwen3.5:4b` took a median of 20 to 29 s per call in December 2026), so keep the CI set small.
-- Undecided, so ask before building: which scores gate the run (found when present, invented when absent, or both), how far below the baseline counts as a failure, and which changed paths start it.
+- The tools are already chosen: Playwright and axe. The demo recorder (`demo/`) already drives the main path, so look at what it can share before writing a second driver.
+- Automated checks catch only some problems. The manual accessibility pass is a separate item in the roadmap; this slice only prepares for it.
+- Undecided, so ask before building: which flows the first tests cover, which axe findings fail the run (all, or serious and critical only), and whether it runs on every pull request or only when `web/` changes.
 
-Done before this: every suggestion request and certificate check is kept as history. See [AI integration](ai.md#history). Nothing reads that history for a report yet.
+Done before this: the evaluation gate. The `Evals` workflow scores `qwen3.5:4b` on the small set in `evals/ci-set.json` and fails if a score is more than 10 points worse than `evals/baseline.json`. See [AI evaluation](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md#the-gate-in-ci). Every suggestion request and certificate check is also kept as history ([AI integration](ai.md#history)); nothing reads that history for a report yet.
 
-Separate follow-up: the demo recorder (`demo/`) does not show the certificate check yet. Its sample certificate values in `demo/src/documents.ts` should meet the required coverage of $1,000,000.
+Separate follow-up: the demo recorder shows the certificate check in [pull request 39](https://github.com/areeves/permit-desk/pull/39), which is waiting for review. Remove this note when it merges.
