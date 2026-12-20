@@ -54,6 +54,7 @@ class CaseSetTest {
         var baseline = Baseline.load(Path.of("../evals/baseline.json"));
 
         assertThat(baseline.model()).isNotBlank();
-        assertThat(baseline.allowedDrop()).isPositive();
+        assertThat(baseline.drafts()).isNotNull();
+        assertThat(baseline.certificates()).isNotNull();
     }
 }

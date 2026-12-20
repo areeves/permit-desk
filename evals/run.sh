@@ -5,7 +5,8 @@
 #   evals/run.sh qwen3.5:2b qwen3.5:4b  both, one after the other
 #   EVAL_SET=ci evals/run.sh            only the small set in evals/ci-set.json
 #   EVAL_SET=ci EVAL_BASELINE=evals/baseline.json evals/run.sh
-#                                       also fail if a score is below the baseline
+#                                       also show the baseline beside the scores in the
+#                                       Markdown summary (target/evals/<model>.md)
 #
 # Needs JDK 25, Maven and Ollama running with the models pulled. OLLAMA_BASE_URL overrides
 # http://localhost:11434.

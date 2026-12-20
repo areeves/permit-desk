@@ -30,7 +30,7 @@ Open <http://localhost:3000> and sign in as `applicant@example.com` with the pas
 | Fix Java formatting | `cd api && mvn spotless:apply` | JDK 25, Maven |
 | Web dev server | `cd web && npm ci && npm run dev` | Node 24, a running API |
 | Score the local models | `docker compose run --rm evals` | Docker |
-| Check the eval gate | `EVAL_SET=ci EVAL_BASELINE=evals/baseline.json evals/run.sh` | JDK 25, Maven, Ollama |
+| Report on the CI eval set | `EVAL_SET=ci EVAL_BASELINE=evals/baseline.json evals/run.sh` | JDK 25, Maven, Ollama |
 | Record the demo video | `docker compose run --rm record-demo` | Docker |
 | Demo checks | `cd demo && npm ci && npm run typecheck && npm run format:check && npm test` | Node 24 |
 | Web checks | `cd web && npm run lint && npm run format:check && npm test && npm run build` | Node 24 |

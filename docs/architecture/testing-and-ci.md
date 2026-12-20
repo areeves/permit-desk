@@ -17,7 +17,8 @@ Automated accessibility checks catch only some problems, so main screens also ge
 
 - Runs in its own workflow (`evals.yml`) when prompts, model settings, extraction code or the evaluation itself change, and on demand.
 - Scores `qwen3.5:4b` on the small set in `evals/ci-set.json` (six cases each of drafts and certificates), so the run stays short on hosted runners.
-- Gates on two scores, for drafts and for certificates separately: found when present and invented when absent. It fails if either is worse than `evals/baseline.json` by more than 10 percentage points.
+- Reports only. It never fails on a score: with so few cases one empty model answer moves a score by about 15 points, so a limit would fail at random. The run fails only if it cannot run at all.
+- The report is on the summary page of the run: found when present and invented when absent, for drafts and certificates, each beside the scores in `evals/baseline.json`, then every miss. The text reports are attached to the run as `eval-reports`.
 - The baseline is the median of five runs, recorded with `evals/record-baseline.sh`. Record it again when the prompts or the model change on purpose.
 - Runs the local model in the job, so it needs no secret.
 

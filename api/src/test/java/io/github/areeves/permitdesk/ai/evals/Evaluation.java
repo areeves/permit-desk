@@ -14,15 +14,15 @@ import java.util.Map;
 import java.util.function.Function;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Runs the data set through both extractors, writes a report and optionally checks a baseline. */
+/** Runs the data set through both extractors and writes reports. It never fails on a score. */
 public final class Evaluation {
 
     private Evaluation() {}
 
     /**
      * @param caseSet a file listing the case ids to run, or null for every case
-     * @param baseline a baseline file to check the scores against, or null to only report
-     * @throws AssertionError if a score is worse than the baseline allows
+     * @param baseline a baseline file whose scores the Markdown summary shows beside the run's, or
+     *     null for none
      */
     public static void run(
             String model,
@@ -66,19 +66,11 @@ public final class Evaluation {
         var json = JsonMapper.builder().build().writeValueAsString(scores);
         Files.writeString(dir.resolve(name + ".json"), json);
 
-        if (baseline != null) {
-            check(Baseline.load(baseline), model, draftScores, certificateScores);
-        }
-    }
-
-    private static void check(Baseline baseline, String model, Scorer drafts, Scorer certificates) {
-        var failures = Gate.failures(baseline, model, drafts.scores(), certificates.scores());
-        if (!failures.isEmpty()) {
-            throw new AssertionError(
-                    "Scores are below the baseline in evals/baseline.json:\n- "
-                            + String.join("\n- ", failures));
-        }
-        System.out.println("Scores are within the baseline.");
+        var recorded = baseline == null ? null : Baseline.load(baseline);
+        var summary =
+                Summary.render(
+                        model, took.toSeconds(), draftScores, certificateScores, recorded);
+        Files.writeString(dir.resolve(name + ".md"), summary);
     }
 
     private static <T extends Record> Scorer section(

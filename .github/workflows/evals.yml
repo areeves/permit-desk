@@ -1,13 +1,17 @@
 name: Evals
 
-# Scores the local model on the small set in evals/ci-set.json and fails if a score is more than the
-# allowed drop below evals/baseline.json. It runs when prompts, model settings, extraction code or
-# the evaluation itself change. The model is the one Compose uses, so no secret is needed.
+# Scores the local model on the small set in evals/ci-set.json and reports the result. It never
+# fails on a score. The report is on the summary page of the run, with the recorded baseline
+# beside each score, and the text reports are attached as eval-reports. The run fails only if it
+# cannot run at all, for example when the model cannot be pulled.
+#
+# It runs when prompts, model settings, extraction code or the evaluation itself change, and on
+# demand. The model is the one Compose uses, so no secret is needed.
 #
 # To record a new baseline, start this workflow from the Actions tab with "record_baseline" ticked
 # (the workflow must be on the default branch), or, in a draft pull request, temporarily change
-# the RECORD line below to 'true'.
-# Either way it runs the set five times and prints the median, which goes into evals/baseline.json.
+# the RECORD line below to 'true'. It runs the set five times and shows the median on the summary
+# page, which goes into evals/baseline.json.
 on:
   workflow_dispatch:
     inputs:
@@ -80,18 +84,23 @@ jobs:
             *'"success"'*) ;;
             *) echo "Could not pull $MODEL: $reply" >&2; exit 1 ;;
           esac
-      - name: Check against the baseline
+      - name: Score the model
         if: env.RECORD != 'true'
         run: EVAL_SET=ci EVAL_BASELINE=evals/baseline.json evals/run.sh "$MODEL"
       - name: Record a baseline
         if: env.RECORD == 'true'
         run: evals/record-baseline.sh "$MODEL" 5
+      - name: Write the summary page
+        if: always()
+        # Nothing to show if the run stopped before it wrote a report.
+        run: cat api/target/evals/*.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: eval-reports
           path: |
             api/target/evals/*.txt
+            api/target/evals/*.md
             api/target/evals/*.json
             api/target/evals/runs/*.json
             evals/baseline.json

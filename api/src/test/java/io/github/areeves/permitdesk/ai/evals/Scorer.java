@@ -99,7 +99,19 @@ class Scorer {
         return defects;
     }
 
-    /** The two scores that the gate watches, as percentages. */
+    int calls() {
+        return calls;
+    }
+
+    int failures() {
+        return failures;
+    }
+
+    List<String> misses() {
+        return List.copyOf(misses);
+    }
+
+    /** The two scores that a report highlights, as percentages. */
     Baseline.Scores scores() {
         return new Baseline.Scores(percent(found, present), percent(invented, absent));
     }
