@@ -37,12 +37,7 @@ public final class Evaluation {
         var draftTimings = new Timings(true);
         var certificateTimings = new Timings(false);
         var draftScores =
-                section(
-                        "drafts.json",
-                        cases,
-                        DraftSuggestion.class,
-                        drafts::extract,
-                        draftTimings);
+                section("drafts.json", cases, DraftSuggestion.class, drafts::extract, draftTimings);
         var certificateScores =
                 section(
                         "certificates.json",

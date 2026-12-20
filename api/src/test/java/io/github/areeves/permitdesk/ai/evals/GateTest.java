@@ -7,11 +7,7 @@ import org.junit.jupiter.api.Test;
 class GateTest {
 
     private final Baseline baseline =
-            new Baseline(
-                    "m",
-                    10,
-                    new Baseline.Scores(80, 20),
-                    new Baseline.Scores(90, 0));
+            new Baseline("m", 10, new Baseline.Scores(80, 20), new Baseline.Scores(90, 0));
 
     @Test
     void aRunAtTheBaselinePasses() {

@@ -27,8 +27,7 @@ class EvaluationRun {
 
         var drafts = config.draftExtractor(client, clock);
         var certificates = config.certificateExtractor(client);
-        Evaluation.run(
-                model, drafts, certificates, path("evals.set"), path("evals.baseline"));
+        Evaluation.run(model, drafts, certificates, path("evals.set"), path("evals.baseline"));
     }
 
     /** A file named by a system property, or null when the property is missing or empty. */
