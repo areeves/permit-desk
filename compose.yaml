@@ -119,6 +119,25 @@ services:
       ollama:
         condition: service_healthy
 
+  # End-to-end and accessibility tests against the running app. Start the stack with
+  # `AI_PROVIDER=fake docker compose up --build --detach --wait web`, then run
+  # `docker compose run --rm e2e`. The summary lands in e2e/out/. See docs/architecture/testing-and-ci.md.
+  e2e:
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    profiles: [e2e]
+    shm_size: 1gb
+    environment:
+      DEMO_BASE_URL: http://permit-desk
+      DEMO_PASSWORD:
+      E2E_OUT_DIR: /out
+    volumes:
+      - ./e2e/out:/out
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
   db-data:
   uploads:

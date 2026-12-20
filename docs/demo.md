@@ -44,7 +44,7 @@ cd demo && npm ci && npm run typecheck && npm run format:check && npm test
 
 - The `demo` job in CI runs these checks.
 - The Demo video workflow records the full stack with the fake AI provider and attaches the video. It runs on request and when `demo/`, `compose.yaml` or the workflow change.
-- The Playwright version in `demo/package.json` must match the image tag in `demo/Dockerfile`. Dependabot is told to leave both alone.
+- The Playwright version in `demo/package.json` must match the image tag in `demo/Dockerfile`, and the version in `e2e/package.json`. Dependabot is told to leave all three alone.
 
 ## Keeping it current
 
@@ -55,6 +55,8 @@ Three things must agree, or the video shows warnings it should not:
 - The captions in `demo/src/steps/` say that flags are warnings. Revisit them if the check ever starts to block anything.
 
 When another feature changes what the happy path shows, add its step to `demo/src/story.ts` in the same pull request.
+
+The [end-to-end tests](architecture/testing-and-ci.md#end-to-end-and-accessibility) reuse the sign-in and applicant steps in `demo/src`, and the sample people, event and documents. A renamed label or button breaks both the video and those tests, so fix them together.
 
 ## Ideas not built yet
 

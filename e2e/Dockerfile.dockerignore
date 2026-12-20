@@ -1,0 +1,5 @@
+*
+!e2e
+!demo/src
+**/node_modules
+e2e/out
