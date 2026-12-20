@@ -163,7 +163,8 @@ export async function showCertificateCheck(rec: Recorder): Promise<void> {
   await rec.reveal(check);
   const answer = await waitForCheck(rec, documents);
   await rec.reveal(check);
-  await rec.hold(2500);
+  // Four values, each with where it was found, take longer to read than a status line.
+  await rec.hold(5000);
   if (!isClear(answer)) {
     await rec.say('Flags are warnings. The applicant can still submit.');
     await rec.hold(2500);
