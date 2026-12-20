@@ -1,6 +1,12 @@
 {
   "model": "qwen3.5:4b",
   "allowedDrop": 10,
-  "drafts": { "found": 0, "invented": 100 },
-  "certificates": { "found": 0, "invented": 100 }
+  "drafts": {
+    "found": 68.96551724137932,
+    "invented": 0.0
+  },
+  "certificates": {
+    "found": 100.0,
+    "invented": 0.0
+  }
 }
