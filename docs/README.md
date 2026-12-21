@@ -3,6 +3,7 @@
 ## Start here
 
 - [Walkthrough](walkthrough.md): from application to permit, with screenshots
+- [How AI was used to build this](ai-use.md)
 
 ## Features
 

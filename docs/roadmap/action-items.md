@@ -45,7 +45,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [x] End-to-end and accessibility tests (automated)
 - [x] Demo video recorder, including the certificate check (`docker compose run --rm record-demo`, see [demo.md](../demo.md))
 - [x] README with screenshots and a short [walkthrough](../walkthrough.md)
-- [ ] Notes on how AI was used to build the project
+- [x] Notes on how AI was used to build the project
 
 ## Later
 

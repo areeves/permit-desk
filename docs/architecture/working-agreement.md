@@ -31,13 +31,13 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: notes on how AI was used to build the project
+## Next slice: none scheduled
 
-A short page for readers who want to know how the project was made.
+The milestones are complete. Ask the owner before starting on [future considerations](../roadmap/future-considerations.md).
 
-- Undecided, so ask before building: what it covers, who it is for, and how much comes from the repository's history and how much from the owner's own account.
+Done before this: the [notes on how AI was used](../ai-use.md).
 
-Done before this: the [walkthrough](../walkthrough.md) with screenshots. The demo recorder takes them; see [demo video](../demo.md#walkthrough-screenshots).
+Done before that: the [walkthrough](../walkthrough.md) with screenshots. The demo recorder takes them; see [demo video](../demo.md#walkthrough-screenshots).
 
 Done before that: end-to-end and accessibility tests (`e2e/`). They cover sign-in, an applicant's refused submit, draft and submit, the coordinator's routing, the departments' approvals, issuing the permit and the applicant's view of it, with axe scans of the main screens. Serious and critical findings fail the run. For what is not covered, see [testing and CI](testing-and-ci.md#end-to-end-and-accessibility).
 
