@@ -14,6 +14,17 @@ docker compose run --rm record-demo
 - After changing the recorder, run `docker compose build record-demo`.
 - Reusing a database that already holds an issued permit can block the date. The script picks a random Saturday to avoid that. If the permit is still refused, run `docker compose down -v` and record again.
 
+## Walkthrough screenshots
+
+The recorder also takes the screenshots in the [walkthrough](walkthrough.md). They go to `docs/images/`, without the caption bar or the pointer. No video is made in this mode. To refresh them:
+
+```sh
+AI_PROVIDER=fake docker compose up --build --detach --wait web
+AI_PROVIDER=fake docker compose run --build --rm --no-deps -e DEMO_SCREENSHOTS=1 record-demo
+```
+
+Then check that the walkthrough's text and image descriptions still match. The Demo video workflow runs this too, and attaches the images as `walkthrough-screenshots`.
+
 ## Waiting for the AI
 
 - Before recording, the script pulls the model and runs an unrecorded practice request, so the recording never includes a model load.

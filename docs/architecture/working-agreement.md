@@ -31,13 +31,14 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: README with screenshots and a short walkthrough
+## Next slice: notes on how AI was used to build the project
 
-The README should show what the app looks like and how a permit moves from application to issue, for someone who has not run it.
+A short page for readers who want to know how the project was made.
 
-- Undecided, so ask before building: where the screenshots come from (the demo recorder or the end-to-end run, so they stay current, or taken by hand), and whether the walkthrough is in the README or on its own page in `docs/`.
-- Every image needs text that says what it shows, and the walkthrough must make sense with the images removed.
+- Undecided, so ask before building: what it covers, who it is for, and how much comes from the repository's history and how much from the owner's own account.
 
-Done before this: end-to-end and accessibility tests (`e2e/`). They cover sign-in, an applicant's refused submit, draft and submit, the coordinator's routing and a reviewer's approval, with an axe scan of each main screen. Serious and critical findings fail the run. Issuing the permit and the applicant's view of the outcome are not covered yet; see [testing and CI](testing-and-ci.md#end-to-end-and-accessibility).
+Done before this: the [walkthrough](../walkthrough.md) with screenshots. The demo recorder takes them; see [demo video](../demo.md#walkthrough-screenshots).
 
-Done before that: the evaluation report. The `Evals` workflow scores `qwen3.5:4b` on the small set in `evals/ci-set.json` and shows the scores beside `evals/baseline.json` on the summary page of the run. It never fails on a score: two later runs scored drafts at 59% against a recorded baseline of 69%, and the cause is not known. [AI evaluation](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md#the-report-in-ci) have the rest. A gate can return once the cause is known and the scores are steady. Every suggestion request and certificate check is also kept as history ([AI integration](ai.md#history)); nothing reads that history for a report yet. The demo recorder shows the certificate check; see [demo video](../demo.md#keeping-it-current).
+Done before that: end-to-end and accessibility tests (`e2e/`). They cover sign-in, an applicant's refused submit, draft and submit, the coordinator's routing and a reviewer's approval, with an axe scan of each main screen. Serious and critical findings fail the run. Issuing the permit and the applicant's view of the outcome are not covered yet; see [testing and CI](testing-and-ci.md#end-to-end-and-accessibility).
+
+Before that: the evaluation report. The `Evals` workflow scores `qwen3.5:4b` on the small set in `evals/ci-set.json` and shows the scores beside `evals/baseline.json` on the summary page of the run. It never fails on a score: two later runs scored drafts at 59% against a recorded baseline of 69%, and the cause is not known. [AI evaluation](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md#the-report-in-ci) have the rest. A gate can return once the cause is known and the scores are steady. Every suggestion request and certificate check is also kept as history ([AI integration](ai.md#history)); nothing reads that history for a report yet. The demo recorder shows the certificate check; see [demo video](../demo.md#keeping-it-current).

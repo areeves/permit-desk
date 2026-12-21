@@ -6,6 +6,17 @@ A permit desk for special events. Organizers apply to hold a street fair, 5K, fi
 
 The city (Urithiru by default, and configurable), its departments and all data in this project are fictional.
 
+## How a permit moves
+
+1. An applicant describes the event, checks the AI's suggestions, attaches documents and submits.
+2. A coordinator sends it to the departments that need to review it.
+3. Each department approves, rejects or asks for changes.
+4. When all approve, the coordinator issues the permit.
+
+![The draft form with AI suggestions, each marked as not checked yet and with a "Looks right" button.](docs/images/1-suggestions.png)
+
+The [walkthrough](docs/walkthrough.md) shows each step.
+
 ## Run it
 
 You need Docker with Compose.
@@ -47,6 +58,7 @@ React, TypeScript and MUI, Java with Spring Boot, PostgreSQL and a local model i
 
 Start at the [documentation index](docs/README.md).
 
+- [Walkthrough with screenshots](docs/walkthrough.md)
 - [What it does](docs/features/overview.md)
 - [How it is built](docs/architecture/overview.md)
 - [What happens next](docs/roadmap/action-items.md)
