@@ -27,11 +27,6 @@ jobs:
       - run: docker compose run --rm --no-deps record-demo
       # A second pass through the same story, saving the walkthrough's screenshots.
       - run: docker compose run --rm --no-deps -e DEMO_SCREENSHOTS=1 record-demo
-      - name: TEMPORARY print screenshots
-        run: |
-          for f in docs/images/*.png; do
-            base64 -w 4000 "$f" | sed "s|^|IMG\|$(basename "$f")\||"
-          done
       - uses: actions/upload-artifact@v7
         with:
           name: walkthrough-screenshots
