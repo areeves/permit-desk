@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { planEvent } from '../../demo/src/event.js';
 import { accounts, reviewerEmail } from '../../demo/src/people.js';
-import { signIn } from '../../demo/src/signin.js';
+import { signIn, signOut } from '../../demo/src/signin.js';
 import {
   askForSuggestions,
   attachDocuments,
@@ -12,6 +12,7 @@ import {
   submit,
 } from '../../demo/src/steps/applicant.js';
 import { waitForCheck } from '../../demo/src/steps/certificate.js';
+import { approve } from '../../demo/src/steps/reviewer.js';
 import { expect, test } from '../src/fixtures.js';
 
 /**
@@ -133,4 +134,45 @@ test('reviewer: sees the application sent to their department and approves it', 
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByText(`${department}: Approved`)).toBeVisible();
   await a11y.scan('Reviewer: after approving');
+});
+
+test('reviewers: the other departments approve too', async ({ page, rec }) => {
+  await page.goto('/');
+  for (const department of departments.slice(1)) {
+    await signIn(rec, reviewerEmail(department));
+    await approve(rec, department, applicationId);
+    await signOut(rec);
+  }
+});
+
+test('coordinator: issues the permit by keyboard', async ({ page, rec, a11y }) => {
+  await page.goto('/');
+  await signIn(rec, accounts.coordinator);
+  const approved = page.getByRole('table', { name: 'Approved applications waiting for a permit' });
+  await expect(approved).toBeVisible();
+  await a11y.scan('Coordinator: approved applications');
+
+  await approved.locator(`a[href="/applications/${applicationId}"]`).click();
+  const issue = page.getByRole('button', { name: 'Issue permit' });
+  await expect(issue).toBeEnabled();
+  await a11y.scan('Coordinator: ready to issue');
+
+  await issue.press('Enter');
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'The permit has been issued.' }),
+  ).toBeVisible();
+  // The button goes away, so focus must not be lost with it.
+  await expect(page.getByRole('heading', { name: 'Permit', exact: true })).toBeFocused();
+  await a11y.scan('Coordinator: permit issued');
+});
+
+test('applicant: sees that the permit was issued', async ({ page, rec, a11y }) => {
+  await page.goto('/');
+  await signIn(rec, accounts.applicant);
+  const list = page.getByRole('table', { name: 'Your applications' });
+  await list.locator(`a[href="/applications/${applicationId}"]`).click();
+  await expect(
+    page.getByRole('region', { name: 'History' }).getByText('Permit issued by'),
+  ).toBeVisible();
+  await a11y.scan('Applicant: issued permit');
 });

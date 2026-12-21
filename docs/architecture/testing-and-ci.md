@@ -21,8 +21,10 @@ Automated accessibility checks catch only some problems. The summary of the end-
   - An applicant's refused submit: the list of problems takes focus, and a link in it moves focus to its control.
   - An applicant describes an event, attaches documents and submits.
   - The coordinator routes the application to departments.
-  - A reviewer sees it in their queue and approves it.
-- **Not yet covered:** issuing the permit and the applicant's view of the outcome.
+  - A reviewer sees it in their queue and approves it, and the other departments approve too.
+  - The coordinator issues the permit by keyboard, and focus moves to the permit heading.
+  - The applicant sees in the history that the permit was issued.
+- **Not yet covered:** rejections, change requests, resubmission and a refused issue.
 - **Shared steps:** the sign-in and applicant steps, and the sample people, event and documents, come from the demo recorder in `demo/src`. The tests run them without pauses and without the caption bar. The coordinator and reviewer tests have short drivers of their own, because they scan the screen between steps.
 - **What fails the run:** serious and critical axe findings, from the WCAG 2.0 to 2.2 A and AA rules. Axe's best-practice rules also run. Moderate and minor findings, and rules axe could not decide, are listed in the summary and do not fail it.
 - **The summary:** `summary.md` is added to the run's page in GitHub as lists. It ends with what the run does not cover.
