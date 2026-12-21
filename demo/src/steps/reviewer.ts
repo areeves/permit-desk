@@ -22,6 +22,7 @@ export async function approve(rec: Recorder, department: string, id: number): Pr
   await decision.waitFor();
   await rec.hold(2200);
   await rec.type(decision.getByLabel('Comment'), comments[department] ?? 'Approved.', 14);
+  await rec.shot('4-decision', decision);
   await rec.click(page.getByRole('button', { name: 'Approve', exact: true }));
   await page.getByText(`${department}: Approved`).waitFor();
   await rec.reveal(page.getByText(`${department}: Approved`));

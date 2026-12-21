@@ -34,6 +34,8 @@
     }
     #demo-timer[hidden] { display: none; }
     body { padding-bottom: ${BAR_HEIGHT}px !important; }
+    html.demo-clean #demo-bar, html.demo-clean #demo-pointer { display: none; }
+    html.demo-clean body { padding-bottom: 0 !important; }
     #demo-pointer {
       position: fixed; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px;
       border-radius: 50%; box-sizing: border-box; z-index: 2147483647; pointer-events: none;
@@ -116,6 +118,10 @@
   );
 
   window.__demo = {
+    /** Takes the bar and the pointer away, for a screenshot of the app alone. */
+    setClean(clean) {
+      document.documentElement.classList.toggle('demo-clean', clean);
+    },
     caption(text) {
       try {
         sessionStorage.setItem(STORAGE_KEY, text);

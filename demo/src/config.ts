@@ -19,7 +19,8 @@ export const config = {
    * the layout does not collapse.
    */
   width: number('DEMO_WIDTH', 960),
-  height: number('DEMO_HEIGHT', 540),
+  // Screenshots are stills, so they can be taller than the video and show more of a page.
+  height: number('DEMO_HEIGHT', env.DEMO_SCREENSHOTS === '1' ? 720 : 540),
   timeZone: env.DEMO_TIME_ZONE ?? 'America/New_York',
 
   /** `fake` skips the model: instant, but the suggestions are canned. */
@@ -37,6 +38,10 @@ export const config = {
   workDir: env.DEMO_WORK_DIR ?? join('/tmp', 'permit-desk-demo'),
   fileName: env.DEMO_FILE_NAME ?? 'permit-desk-demo',
   keepRaw: env.DEMO_KEEP_RAW === '1',
+
+  /** Set to `1` to take the walkthrough's screenshots in place of a video. */
+  screenshots: env.DEMO_SCREENSHOTS === '1',
+  screenshotDir: env.DEMO_SCREENSHOT_DIR ?? '/screenshots',
 
   /** A browser to use instead of the one Playwright installed. Only needed outside the image. */
   browserPath: env.DEMO_BROWSER_PATH,

@@ -22,6 +22,7 @@ export async function routeApplication(rec: Recorder, id: number): Promise<strin
   });
   await departments.waitFor();
   await rec.reveal(departments);
+  await rec.shot('3-routing', departments);
   await rec.hold(3500);
 
   const chosen = await checkedDepartments(departments);
@@ -81,5 +82,6 @@ export async function issuePermit(rec: Recorder, id: number): Promise<void> {
     );
   }
   await rec.reveal(issued);
+  await rec.shot('5-permit-issued', issued);
   await rec.hold(2500);
 }
