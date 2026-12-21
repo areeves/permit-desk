@@ -9,7 +9,7 @@
 | Frontend | Vitest, Testing Library | components and forms |
 | End to end | Playwright, axe | the main path and automated accessibility checks, see [below](#end-to-end-and-accessibility) |
 
-Automated accessibility checks catch only some problems, so main screens also get a manual pass.
+Automated accessibility checks catch only some problems. The summary of the end-to-end run lists what they do not cover.
 
 ## End to end and accessibility
 
@@ -25,7 +25,7 @@ Automated accessibility checks catch only some problems, so main screens also ge
 - **Not yet covered:** issuing the permit and the applicant's view of the outcome.
 - **Shared steps:** the sign-in and applicant steps, and the sample people, event and documents, come from the demo recorder in `demo/src`. The tests run them without pauses and without the caption bar. The coordinator and reviewer tests have short drivers of their own, because they scan the screen between steps.
 - **What fails the run:** serious and critical axe findings, from the WCAG 2.0 to 2.2 A and AA rules. Axe's best-practice rules also run. Moderate and minor findings, and rules axe could not decide, are listed in the summary and do not fail it.
-- **The summary:** `summary.md` is added to the run's page in GitHub as lists. It ends with what the run does not cover, which is also what the manual accessibility pass is for.
+- **The summary:** `summary.md` is added to the run's page in GitHub as lists. It ends with what the run does not cover.
 - **When it runs:** the `E2E` workflow runs on request and on pull requests that change `web/`, `demo/`, `e2e/` or `compose.yaml`. The checks that need no running app (types, format, and the unit tests of the report) run in the `e2e` job of CI on every pull request. A failed run attaches traces and screenshots as `e2e-results`.
 - **Versions:** `@playwright/test` in `e2e/package.json`, `playwright` in `demo/package.json` and the image tag in both Dockerfiles must match. Dependabot is told to leave them alone.
 - **Data:** the tests use the seeded demo accounts. The event date is random, so a database that already holds earlier runs is fine.
