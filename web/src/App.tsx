@@ -33,7 +33,7 @@ export default function App() {
     <>
       <AppBar position="static">
         <Toolbar>
-          <Box component="img" src="/emblem.svg" alt="" sx={{ width: 36, height: 36, mr: 1.5 }} />
+          <Box component="img" src="/emblem.svg" alt="" sx={{ width: 48, height: 48, mr: 1.5 }} />
           <Typography component="p" variant="h6">
             {title}
           </Typography>

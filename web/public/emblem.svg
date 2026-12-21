@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="32" fill="#f5f0e1"/>
-  <g fill="none" stroke="#1f3a5f" stroke-width="4" stroke-linecap="round">
-    <path d="M10 40q22-20 44 0"/>
-    <path d="M32 30V16"/>
-    <path d="M12 47q5-4 10 0t10 0t10 0t10 0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Eight sides for the octants, sixteen studs for the metals, a skyline, mist and a flower. -->
+  <polygon points="122.2,88.11 88.11,122.2 39.89,122.2 5.8,88.11 5.8,39.89 39.89,5.8 88.11,5.8 122.2,39.89" fill="#1f2a44"/>
+  <polygon points="114.81,85.05 85.05,114.81 42.95,114.81 13.19,85.05 13.19,42.95 42.95,13.19 85.05,13.19 114.81,42.95" fill="none" stroke="#c9ced8" stroke-width="2"/>
+  <path d="M108.35 82.37L114.81 85.05M82.37 108.35L85.05 114.81M45.63 108.35L42.95 114.81M19.65 82.37L13.19 85.05M19.65 45.63L13.19 42.95M45.63 19.65L42.95 13.19M82.37 19.65L85.05 13.19M108.35 45.63L114.81 42.95" stroke="#c9ced8" stroke-width="2"/>
+  <g fill="#c9ced8"><circle cx="114.51" cy="74.05" r="2.6"/><circle cx="106.82" cy="92.61" r="2.6"/><circle cx="92.61" cy="106.82" r="2.6"/><circle cx="74.05" cy="114.51" r="2.6"/><circle cx="53.95" cy="114.51" r="2.6"/><circle cx="35.39" cy="106.82" r="2.6"/><circle cx="21.18" cy="92.61" r="2.6"/><circle cx="13.49" cy="74.05" r="2.6"/><circle cx="13.49" cy="53.95" r="2.6"/><circle cx="21.18" cy="35.39" r="2.6"/><circle cx="35.39" cy="21.18" r="2.6"/><circle cx="53.95" cy="13.49" r="2.6"/><circle cx="74.05" cy="13.49" r="2.6"/><circle cx="92.61" cy="21.18" r="2.6"/><circle cx="106.82" cy="35.39" r="2.6"/><circle cx="114.51" cy="53.95" r="2.6"/></g>
+  <path fill="#f5f0e1" d="M32 82V56h11v10h4V42l6-7 6 7v22h3V34h10v28h3V46h11v18h3v-9h8v27z"/>
+  <g fill="none" stroke="#9fb3c8" stroke-linecap="round">
+    <path d="M27 68h30m9 0h34" stroke-width="5" opacity="0.85"/>
+    <path d="M34 76h46m9 0h9" stroke-width="6" opacity="0.9"/>
+    <path d="M42 84h12m19 0h13" stroke-width="4" opacity="0.6"/>
   </g>
-  <circle cx="32" cy="14" r="5" fill="#b7791f"/>
+  <g fill="#f2c14e"><ellipse cx="64" cy="87" rx="4.5" ry="8" transform="rotate(0 64 95)"/><ellipse cx="64" cy="87" rx="4.5" ry="8" transform="rotate(72 64 95)"/><ellipse cx="64" cy="87" rx="4.5" ry="8" transform="rotate(144 64 95)"/><ellipse cx="64" cy="87" rx="4.5" ry="8" transform="rotate(216 64 95)"/><ellipse cx="64" cy="87" rx="4.5" ry="8" transform="rotate(288 64 95)"/></g>
+  <circle cx="64" cy="95" r="4.5" fill="#b23a48"/>
 </svg>
