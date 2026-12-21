@@ -51,6 +51,7 @@ export async function askForSuggestions(rec: Recorder, plan: EventPlan): Promise
 export async function checkSuggestions(rec: Recorder, plan: EventPlan): Promise<string[]> {
   const { page } = rec;
   await rec.say('Every suggestion is marked until the applicant checks it. People decide.');
+  await rec.shot('1-suggestions', page.getByLabel('Event name', { exact: true }));
   const reviewable = page.getByRole('button', {
     name: /^(Looks right|Use this)/,
   });
@@ -163,6 +164,7 @@ export async function showCertificateCheck(rec: Recorder): Promise<void> {
   await rec.reveal(check);
   const answer = await waitForCheck(rec, documents);
   await rec.reveal(check);
+  await rec.shot('2-certificate-check', check);
   // Four values, each with where it was found, take longer to read than a status line.
   await rec.hold(5000);
   if (!isClear(answer)) {
@@ -197,5 +199,6 @@ export async function showOutcome(rec: Recorder, id: number): Promise<void> {
   const history = page.getByRole('region', { name: 'History' });
   await history.getByText('Permit issued by').waitFor();
   await rec.reveal(history);
+  await rec.shot('6-history', history);
   await rec.hold(4500);
 }

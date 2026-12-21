@@ -26,6 +26,9 @@ async function main(): Promise<void> {
   await mkdir(config.outDir, { recursive: true });
   await rm(config.workDir, { recursive: true, force: true });
   await mkdir(config.workDir, { recursive: true });
+  if (config.screenshots) {
+    await mkdir(config.screenshotDir, { recursive: true });
+  }
 
   const plan = planEvent();
   console.log(`Recording at ${config.width}x${config.height}. Event date: ${plan.date}.`);
@@ -43,9 +46,9 @@ async function main(): Promise<void> {
     } else {
       console.log('AI_PROVIDER is fake: the suggestions are canned and come back at once.');
     }
-    context = await openContext(browser, config.workDir);
+    context = await openContext(browser, config.screenshots ? undefined : config.workDir);
     page = await context.newPage();
-    rec = new Recorder(page);
+    rec = new Recorder(page, config.screenshots ? { pace: 0, shotDir: config.screenshotDir } : {});
     await tellStory(rec, browser, plan);
   } catch (error) {
     failure = error;
@@ -56,6 +59,12 @@ async function main(): Promise<void> {
   const raw = await page?.video()?.path();
   await context?.close();
   await browser.close();
+
+  if (config.screenshots && rec && !failure) {
+    await handOver(rec.shots);
+    console.log(`Wrote ${rec.shots.join(', ')}`);
+    return;
+  }
 
   if (failure || !rec || !raw) {
     if (raw) {

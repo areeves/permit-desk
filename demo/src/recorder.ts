@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import type { Locator, Page } from 'playwright';
 
 export interface Caption {
@@ -13,6 +14,8 @@ export interface Wait {
 export interface Options {
   /** 1 for a recording that a person follows, 0 for a run that should be quick. */
   pace?: number;
+  /** A folder to save screenshots in. Without one, `shot` does nothing. */
+  shotDir?: string;
 }
 
 export const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -27,12 +30,16 @@ export class Recorder {
   private readonly startedAt = Date.now();
   private waitStart: number | null = null;
   private readonly pace: number;
+  private readonly shotDir: string | undefined;
+  /** The screenshot files written so far. */
+  readonly shots: string[] = [];
 
   constructor(
     readonly page: Page,
     options: Options = {},
   ) {
     this.pace = options.pace ?? 1;
+    this.shotDir = options.shotDir;
   }
 
   /** Milliseconds since the recording began. */
@@ -44,6 +51,26 @@ export class Recorder {
   async say(text: string): Promise<void> {
     this.captions.push({ atMs: this.elapsed(), text });
     await this.page.evaluate((caption) => window.__demo.caption(caption), text);
+  }
+
+  /**
+   * Saves what the window shows with `focus` in the middle, without the caption bar and the
+   * pointer. Only the first shot of a name is kept, so a repeated step gives one picture.
+   */
+  async shot(name: string, focus: Locator): Promise<void> {
+    if (!this.shotDir) {
+      return;
+    }
+    const file = join(this.shotDir, `${name}.png`);
+    if (this.shots.includes(file)) {
+      return;
+    }
+    await focus.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await this.page.mouse.move(0, 0);
+    await this.page.evaluate(() => window.__demo.setClean(true));
+    await this.page.screenshot({ path: file, animations: 'disabled' });
+    await this.page.evaluate(() => window.__demo.setClean(false));
+    this.shots.push(file);
   }
 
   /** Lets the viewer read what is on the screen. */

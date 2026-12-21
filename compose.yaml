@@ -111,8 +111,10 @@ services:
       DEMO_HEIGHT:
       DEMO_AI_WAIT_SECONDS:
       DEMO_KEEP_RAW:
+      DEMO_SCREENSHOTS:
     volumes:
       - ./demo/out:/out
+      - ./docs/images:/screenshots
     depends_on:
       web:
         condition: service_healthy

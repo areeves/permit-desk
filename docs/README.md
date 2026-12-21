@@ -1,5 +1,9 @@
 # Documentation
 
+## Start here
+
+- [Walkthrough](walkthrough.md): from application to permit, with screenshots
+
 ## Features
 
 - [Product overview](features/overview.md)

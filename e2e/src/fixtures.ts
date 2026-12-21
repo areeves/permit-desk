@@ -15,7 +15,7 @@ interface Scanner {
 export const test = base.extend<{ rec: Recorder; a11y: Scanner }>({
   context: async ({ context }, use) => {
     await context.addInitScript(() => {
-      window.__demo = { caption() {}, startTimer() {}, stopTimer() {} };
+      window.__demo = { setClean() {}, caption() {}, startTimer() {}, stopTimer() {} };
       // Motion in the middle of a scan can change colors, and so a contrast result.
       addEventListener('DOMContentLoaded', () => {
         const style = document.createElement('style');

@@ -25,6 +25,13 @@ jobs:
       - run: docker compose build record-demo
       # --no-deps: the web app is already up, and Ollama is not needed with the fake provider.
       - run: docker compose run --rm --no-deps record-demo
+      # A second pass through the same story, saving the walkthrough's screenshots.
+      - run: docker compose run --rm --no-deps -e DEMO_SCREENSHOTS=1 record-demo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: walkthrough-screenshots
+          path: docs/images/*.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:
