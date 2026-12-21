@@ -31,14 +31,17 @@ CI is then the only check for the Java side. To get formatting fixes without a l
 
 Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST calls (`POST .../pulls/<n>/ccr/ready_for_review` marks a draft ready). A failed CI job cannot always be re-run; push an empty commit instead.
 
-## Next slice: manual accessibility pass
+## Next slice: README with screenshots and a short walkthrough
 
-A person works through the main screens with a screen reader and the keyboard, and records what the automated run cannot tell. See the "Not covered by this run" list in the [end-to-end summary](testing-and-ci.md#end-to-end-and-accessibility) and the [quality targets](overview.md#quality-targets).
+The README should show what the app looks like and how a permit moves from application to issue, for someone who has not run it.
 
-- The aim is a short checklist in the docs and a list of findings. The automated tests stay as the guard against regressions.
-- The summary also lists rules axe could not decide. Start with those.
-- Undecided, so ask before building: where the checklist and findings live (a document in `docs/` or GitHub issues), which screen reader and browser pairs it names, and whether findings are fixed in the same pull request as the checklist or one by one.
+- Undecided, so ask before building: where the screenshots come from (the demo recorder or the end-to-end run, so they stay current, or taken by hand), and whether the walkthrough is in the README or on its own page in `docs/`.
+- Every image needs text that says what it shows, and the walkthrough must make sense with the images removed.
 
-Done before this: end-to-end and accessibility tests (`e2e/`). They cover sign-in, an applicant's refused submit, draft and submit, the coordinator's routing and a reviewer's approval, with an axe scan of each main screen. Serious and critical findings fail the run. Issuing the permit and the applicant's view of the outcome are not covered yet; see [testing and CI](testing-and-ci.md#end-to-end-and-accessibility).
+Waiting on a person, not on an agent: the manual accessibility pass. Run the [checklist](../accessibility/manual-pass.md) with NVDA and Chrome and write what you find in [findings.md](../accessibility/findings.md). Then fix each finding in its own small pull request, and add an automated check when axe or Playwright can catch the problem. If `findings.md` still says the pass is not done, do not start on fixes.
 
-Done before that: the evaluation report. The `Evals` workflow scores `qwen3.5:4b` on the small set in `evals/ci-set.json` and shows the scores beside `evals/baseline.json` on the summary page of the run. It never fails on a score: two later runs scored drafts at 59% against a recorded baseline of 69%, and the cause is not known. [AI evaluation](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md#the-report-in-ci) have the rest. A gate can return once the cause is known and the scores are steady. Every suggestion request and certificate check is also kept as history ([AI integration](ai.md#history)); nothing reads that history for a report yet. The demo recorder shows the certificate check; see [demo video](../demo.md#keeping-it-current).
+Done before this: the manual accessibility checklist and an empty findings list, in `docs/accessibility/`. Findings are fixed one by one, as decided, not in the checklist's pull request.
+
+Done before that: end-to-end and accessibility tests (`e2e/`). They cover sign-in, an applicant's refused submit, draft and submit, the coordinator's routing and a reviewer's approval, with an axe scan of each main screen. Serious and critical findings fail the run. Issuing the permit and the applicant's view of the outcome are not covered yet; see [testing and CI](testing-and-ci.md#end-to-end-and-accessibility).
+
+Done before those: the evaluation report. The `Evals` workflow scores `qwen3.5:4b` on the small set in `evals/ci-set.json` and shows the scores beside `evals/baseline.json` on the summary page of the run. It never fails on a score: two later runs scored drafts at 59% against a recorded baseline of 69%, and the cause is not known. [AI evaluation](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md#the-report-in-ci) have the rest. A gate can return once the cause is known and the scores are steady. Every suggestion request and certificate check is also kept as history ([AI integration](ai.md#history)); nothing reads that history for a report yet. The demo recorder shows the certificate check; see [demo video](../demo.md#keeping-it-current).
