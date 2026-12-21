@@ -21,11 +21,6 @@
 - [Demo video](demo.md)
 - [Decision records](architecture/decisions/README.md)
 
-## Accessibility
-
-- [Manual accessibility pass](accessibility/manual-pass.md)
-- [Accessibility findings](accessibility/findings.md)
-
 ## Roadmap
 
 - [Action items](roadmap/action-items.md)
