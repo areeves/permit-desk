@@ -44,10 +44,10 @@ export function planEvent(now: Date = new Date(), random: () => number = Math.ra
   return {
     description:
       `We are the Harvest Fair Committee and we want to hold the Harvest Street Fair on ` +
-      `Market Street on ${spoken}. We expect about 400 people. We will close the road for the ` +
+      `Demoux Promenade on ${spoken}. We expect about 400 people. We will close the road for the ` +
       `day and have food vendors. There will be live music with amplified sound. No alcohol.`,
     name: 'Harvest Street Fair',
-    venue: 'Market Street',
+    venue: 'Demoux Promenade',
     attendance: 400,
     date,
     times: {

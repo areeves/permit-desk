@@ -29,7 +29,7 @@ Use the newest Spring Boot 4 minor release that the chosen Spring AI release sup
 
 ## Configuration
 
-The city name defaults to "Urithiru". It is set in one place, `app.city.name` in the API configuration, and can be overridden with the `CITY_NAME` environment variable. The web app reads it from the API, so changing it needs no rebuild. Code, seed data, prompts and generated documents use the configured value.
+The city name defaults to "Elendel". It is set in one place, `app.city.name` in the API configuration, and can be overridden with the `CITY_NAME` environment variable. The web app reads it from the API, so changing it needs no rebuild. Code, seed data, prompts and generated documents use the configured value.
 
 ## Quality targets
 

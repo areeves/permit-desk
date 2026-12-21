@@ -4,7 +4,9 @@ A permit desk for special events. Organizers apply to hold a street fair, 5K, fi
 
 > **Status:** early. Applicants can draft, attach documents to, submit and withdraw applications; coordinators can route submitted applications to departments; reviewers can approve, reject or request changes. Coordinators also see venue clashes and issue permits. Applicants can also describe their event and get suggested form values from the local model, which they check before submitting.
 
-The city (Urithiru by default, and configurable), its departments and all data in this project are fictional.
+The city (Elendel by default, and configurable), its departments and all data in this project are fictional.
+
+Elendel and the venue names are an unofficial nod to Brandon Sanderson's Mistborn books. This project is not affiliated with or endorsed by the author or publisher, and the city emblem is original.
 
 ## How a permit moves
 

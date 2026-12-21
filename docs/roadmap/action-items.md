@@ -46,6 +46,7 @@ Each milestone ends with something runnable. Check items off as pull requests me
 - [x] Demo video recorder, including the certificate check (`docker compose run --rm record-demo`, see [demo.md](../demo.md))
 - [x] README with screenshots and a short [walkthrough](../walkthrough.md)
 - [x] Notes on how AI was used to build the project
+- [x] Elendel theme: city name, venues and an original emblem
 
 ## Later
 

@@ -28,10 +28,10 @@ function page(title: string, body: string): string {
     <h1>${title}</h1><p class="sample">SAMPLE: fictional data made for a demo</p>${body}</body></html>`;
 }
 
-function certificate(plan: EventPlan): string {
+function certificate(plan: EventPlan, city: string): string {
   const rows = [
     ['Insured', organizer.name],
-    ['Certificate holder', 'City of Urithiru, Permit Desk'],
+    ['Certificate holder', `City of ${city}, Permit Desk`],
     ['Event', `${plan.name}, ${plan.venue}, ${plan.date}`],
     ['Policy period', `${shift(plan.date, -60)} to ${shift(plan.date, 300)}`],
     ['General liability', '$1,000,000 per occurrence'],
@@ -70,7 +70,7 @@ function routeMap(plan: EventPlan): string {
   return page('Route map', `<p>Road closure for ${plan.name}, ${plan.date}</p>${svg}`);
 }
 
-const builders: Record<string, (plan: EventPlan) => string> = {
+const builders: Record<string, (plan: EventPlan, city: string) => string> = {
   'Certificate of insurance': certificate,
   'Site plan': sitePlan,
   'Route map': routeMap,
@@ -81,6 +81,7 @@ export async function makeDocument(
   browser: Browser,
   label: string,
   plan: EventPlan,
+  city: string,
 ): Promise<SampleDocument> {
   const build = builders[label];
   if (!build) {
@@ -89,7 +90,7 @@ export async function makeDocument(
   const context = await browser.newContext();
   try {
     const page = await context.newPage();
-    await page.setContent(build(plan));
+    await page.setContent(build(plan, city));
     const buffer = await page.pdf({ format: 'Letter', printBackground: true });
     return {
       fileName: `${label.toLowerCase().replaceAll(' ', '-')}.pdf`,

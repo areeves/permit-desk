@@ -11,7 +11,7 @@
 
 | Question | Decision |
 | --- | --- |
-| Name of the fictional city | Urithiru, as a configurable default |
+| Name of the fictional city | Elendel, as a configurable default (was Urithiru) |
 | AI provider | Ollama in Docker Compose first, with a fake; public models later |
 | Maven or Gradle | Maven |
 | UI components | MUI |

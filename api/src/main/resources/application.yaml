@@ -6,7 +6,7 @@ app:
       model: ${OLLAMA_MODEL:qwen3.5:4b}
       timeout: ${OLLAMA_TIMEOUT:5m}
   city:
-    name: ${CITY_NAME:Urithiru}
+    name: ${CITY_NAME:Elendel}
     time-zone: ${CITY_TIME_ZONE:UTC}
   storage:
     directory: ${STORAGE_DIR:uploads}

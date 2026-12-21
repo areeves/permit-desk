@@ -8,7 +8,7 @@ import QueuePage from './QueuePage';
 const item = {
   id: 1,
   eventName: 'Spring Parade',
-  venueName: 'Market Street',
+  venueName: 'Demoux Promenade',
   eventStart: '2027-06-01T10:00:00Z',
   expectedAttendance: 800,
 };
