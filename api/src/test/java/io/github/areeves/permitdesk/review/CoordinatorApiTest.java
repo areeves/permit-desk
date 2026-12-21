@@ -102,11 +102,12 @@ class CoordinatorApiTest {
 
     @Test
     void theDetailSuggestsDepartmentsAndSaysWhy() throws Exception {
+        long street = venueIdNamed(mvc, applicant, "Demoux Promenade");
         long id =
                 submitComplete(
                         mvc,
                         applicant,
-                        venueId,
+                        street,
                         "Parade " + now(),
                         "\"roadClosure\": true, \"alcohol\": true,",
                         "2027-06-01");
