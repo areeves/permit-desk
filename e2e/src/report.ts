@@ -13,7 +13,7 @@ export interface ScannedScreen {
 /** What the automated run cannot tell. Kept next to the report so the two do not drift apart. */
 export const notCovered = [
   'What a screen reader says, and in what order.',
-  'Keyboard use beyond signing in and the refused-submit focus move.',
+  'Keyboard use beyond signing in, the refused-submit focus move and issuing the permit.',
   'Zoom to 200 and 400 percent, text spacing and reflow at 320 pixels wide.',
   'Forced-colors mode and dark mode.',
   'Browsers other than Chromium, and phones and tablets.',
