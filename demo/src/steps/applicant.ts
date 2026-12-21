@@ -51,7 +51,7 @@ export async function askForSuggestions(rec: Recorder, plan: EventPlan): Promise
 export async function checkSuggestions(rec: Recorder, plan: EventPlan): Promise<string[]> {
   const { page } = rec;
   await rec.say('Every suggestion is marked until the applicant checks it. People decide.');
-  await rec.shot('1-suggestions', page.getByLabel('Event name'));
+  await rec.shot('1-suggestions', page.getByLabel('Event name', { exact: true }));
   const reviewable = page.getByRole('button', {
     name: /^(Looks right|Use this)/,
   });
