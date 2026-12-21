@@ -20,8 +20,7 @@ class EvaluationRun {
         var url = System.getProperty("evals.url", "http://localhost:11434");
         var properties = new OllamaProperties(url, model, Duration.ofMinutes(10));
         var config = new OllamaAiConfig();
-        var client =
-                config.ollamaClient(properties, new CityProperties("Elendel", ZoneOffset.UTC));
+        var client = config.ollamaClient(properties, new CityProperties("Elendel", ZoneOffset.UTC));
         // A Wednesday. Relative dates in the data set assume it.
         var clock = Clock.fixed(Instant.parse("2030-03-06T12:00:00Z"), ZoneOffset.UTC);
 
