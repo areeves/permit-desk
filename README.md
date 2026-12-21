@@ -59,6 +59,7 @@ React, TypeScript and MUI, Java with Spring Boot, PostgreSQL and a local model i
 Start at the [documentation index](docs/README.md).
 
 - [Walkthrough with screenshots](docs/walkthrough.md)
+- [How AI was used to build this](docs/ai-use.md)
 - [What it does](docs/features/overview.md)
 - [How it is built](docs/architecture/overview.md)
 - [What happens next](docs/roadmap/action-items.md)
