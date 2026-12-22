@@ -34,13 +34,3 @@ Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST ca
 ## Next slice: none scheduled
 
 The milestones are complete. Ask the owner before starting on the [future ideas](../roadmap.md#future-ideas).
-
-Done before this: the Elendel theme (default city name, venue names and `web/public/emblem.svg`).
-
-Done before that: the [notes on how AI was used](../ai-use.md).
-
-Done before that: the [walkthrough](../walkthrough.md) with screenshots. The demo recorder takes them; see [demo video](../demo.md#walkthrough-screenshots).
-
-Done before that: end-to-end and accessibility tests (`e2e/`). They cover sign-in, an applicant's refused submit, draft and submit, the coordinator's routing, the departments' approvals, issuing the permit and the applicant's view of it, with axe scans of the main screens. Serious and critical findings fail the run. For what is not covered, see [testing and CI](testing-and-ci.md#end-to-end-and-accessibility).
-
-Before that: the evaluation report. The `Evals` workflow scores `qwen3.5:4b` on the small set in `evals/ci-set.json` and shows the scores beside `evals/baseline.json` on the summary page of the run. It never fails on a score: two later runs scored drafts at 59% against a recorded baseline of 69%, and the cause is not known. [AI evaluation](testing-and-ci.md#ai-evaluation) and [evals/README.md](../../evals/README.md#the-report-in-ci) have the rest. A gate can return once the cause is known and the scores are steady. Every suggestion request and certificate check is also kept as history ([AI integration](ai.md#history)); nothing reads that history for a report yet. The demo recorder shows the certificate check; see [demo video](../demo.md#keeping-it-current).
