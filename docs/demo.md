@@ -71,21 +71,4 @@ The [end-to-end tests](architecture/testing-and-ci.md#end-to-end-and-accessibili
 
 ## Ideas not built yet
 
-### Audio narration
-
-Narration from a free, offline text-to-speech engine could be added as an opt-in setting, with the default recording unchanged.
-
-- **Engines:** Kokoro gives the best free quality and Piper is lighter. Check each voice's licence, and avoid non-commercial licences and unofficial online wrappers. `sherpa-onnx` has Node bindings and might run both models without adding Python to the image.
-- **Model download:** fetch and pin the model at build time, so a recording needs no network. Dependabot cannot track model files.
-- **Spoken text:** keep a spoken form separate from the on-screen caption, for dates, "AI" and street names. Write it for the ear, not as a copy of the caption.
-- **Timing:** synthesize the fixed lines before recording, then make `say` hold for at least the audio length. Holding in the script is simpler than stretching video afterwards. Slowed animation looks odd.
-- **The AI wait:** no speech during the sped-up wait. Finish the line before the wait starts. Place each clip with the same cut mapping the captions use.
-- **Encoding:** delay and mix the clips in ffmpeg, then mux AAC into the MP4.
-- **Content:** keep the narration static. Do not read out what the model suggested, because that changes between runs.
-- **Tests:** use a stub engine so unit tests need no network.
-- **Length:** the video will probably get longer than the current two to three minutes.
-- **Accessibility:** narration that describes what is on screen also works as audio description for blind viewers.
-
-### Captions as a subtitle track
-
-The captions could also be added to the MP4 as a soft subtitle track. As far as we know, browsers do not show these, so burned-in captions stay the default for web playback. It would not remove the pointer or the "Model working" timer.
+Opt-in audio narration from an offline text-to-speech engine, which could also serve as audio description, and captions as a subtitle track.
