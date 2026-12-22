@@ -51,14 +51,7 @@ This saves reports in `api/target/evals/`. The scoring logic has ordinary unit t
 
 The `Evals` workflow scores `qwen3.5:4b` on a small set of cases, listed by id in `ci-set.json`, and reports the result. It never fails on a score.
 
-To read it, open the run on GitHub and choose the summary page. It lists, for drafts and for certificates separately:
-
-- **Found when present**, with the baseline beside it.
-- **Invented when absent**, with the baseline beside it. Lower is better.
-- Failed calls.
-- Every miss, with the case, the field, the expected value and what the model returned.
-
-The same text is attached to the run as `eval-reports`, with the full reports.
+To read it, open the run on GitHub and choose the summary page. It lists the two scores from [Reading a report](#reading-a-report), each beside its baseline, then failed calls and every miss, with the case, the field, the expected value and what the model returned. The same text is attached to the run as `eval-reports`, with the full reports.
 
 It starts when prompts, model settings, extraction code, `evals/` or the workflow change. The paths are listed in `.github/workflows/evals.yml`. You can also start it from the Actions tab.
 
