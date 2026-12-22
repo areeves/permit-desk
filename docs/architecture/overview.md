@@ -19,7 +19,7 @@ flowchart LR
 | Build | Maven |
 | Persistence | Spring Data JPA, Flyway migrations |
 | Security | Spring Security, session cookie, CSRF protection, seeded demo users |
-| API | REST, described by OpenAPI |
+| API | REST, with a hand-written TypeScript client |
 | AI | Spring AI 2 behind our own interface; Ollama first, plus a fake |
 | Frontend | React 19, TypeScript, Vite, MUI, React Router, TanStack Query |
 | Files | local volume behind a storage interface |
@@ -35,7 +35,7 @@ The city name defaults to "Elendel". It is set in one place, `app.city.name` in 
 
 - **Accessibility:** WCAG 2.2 AA, which goes beyond the WCAG 2.0 AA level that Section 508 references.
 - **Setup:** `docker compose up` on a fresh clone gives a working, seeded app, including the local model, with no API key. The first run downloads the model.
-- **Authorization:** enforced in the service and tested for each role.
+- **Authorization:** roles are enforced by URL prefix in `SecurityConfig`, the services limit applicants to their own applications and reviewers to their department's, and both are tested.
 
 ## More
 
