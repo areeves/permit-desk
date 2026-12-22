@@ -1,4 +1,4 @@
-# <img src="web/public/emblem.svg" alt="" width="40" height="40"> permit-desk
+# <picture><img src="web/public/emblem.svg" alt="" width="40" height="40"></picture> permit-desk
 
 A permit desk for special events. Organizers apply to hold a street fair, 5K, film shoot or similar. City staff route, review and issue the permit. AI helps with the fiddly parts: drafting the application from a plain-language description and checking attachments for gaps. People make every decision.
 
