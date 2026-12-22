@@ -136,11 +136,13 @@ export async function attachDocuments(
   await rec.hold(2200);
 
   await rec.say('The applicant uploads them');
+  const settings = await page.request.get(new URL('/api/v1/config', page.url()).href);
+  const { cityName } = (await settings.json()) as { cityName: string };
   for (let guard = 0; guard < 10 && (await missing.count()) > 0; guard++) {
     const label = (await missing.first().locator('p').first().innerText()).trim();
     // Found by its label, because it stops matching `missing` once it has been uploaded.
     const item = documents.getByRole('listitem').filter({ hasText: label });
-    const sample = await makeDocument(browser, label, plan);
+    const sample = await makeDocument(browser, label, plan, cityName);
     await rec.point(item.locator('label'));
     await item.locator('input[type=file]').setInputFiles({
       name: sample.fileName,

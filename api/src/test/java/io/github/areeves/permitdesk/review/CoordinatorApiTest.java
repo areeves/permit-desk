@@ -102,11 +102,12 @@ class CoordinatorApiTest {
 
     @Test
     void theDetailSuggestsDepartmentsAndSaysWhy() throws Exception {
+        long street = venueIdNamed(mvc, applicant, "Demoux Promenade");
         long id =
                 submitComplete(
                         mvc,
                         applicant,
-                        venueId,
+                        street,
                         "Parade " + now(),
                         "\"roadClosure\": true, \"alcohol\": true,",
                         "2027-06-01");
@@ -125,7 +126,7 @@ class CoordinatorApiTest {
 
     @Test
     void aParkVenueSuggestsParks() throws Exception {
-        long park = venueIdNamed(mvc, applicant, "Lakeside Park");
+        long park = venueIdNamed(mvc, applicant, "Field of Rebirth");
         long id = submitComplete(mvc, applicant, park, "Picnic " + now(), "", "2027-06-01");
 
         mvc.perform(get(BASE + "/" + id).session(coordinator))
@@ -220,8 +221,8 @@ class CoordinatorApiTest {
 
     @Test
     void differentVenuesOrDaysDoNotClash() throws Exception {
-        long park = venueIdNamed(mvc, applicant, "Tower Green");
-        long market = venueIdNamed(mvc, applicant, "Market Street");
+        long park = venueIdNamed(mvc, applicant, "Dampmere Park");
+        long market = venueIdNamed(mvc, applicant, "Demoux Promenade");
         submitComplete(mvc, applicant, park, "Park " + now(), "", "2028-04-01");
         submitComplete(mvc, applicant, market, "Street " + now(), "", "2028-04-02");
         long id = submitComplete(mvc, applicant, market, "Other " + now(), "", "2028-04-03");

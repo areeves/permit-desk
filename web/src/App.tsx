@@ -1,5 +1,6 @@
 import Alert from '@mui/material/Alert';
 import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
@@ -32,6 +33,7 @@ export default function App() {
     <>
       <AppBar position="static">
         <Toolbar>
+          <Box component="img" src="/emblem.svg" alt="" sx={{ width: 48, height: 48, mr: 1.5 }} />
           <Typography component="p" variant="h6">
             {title}
           </Typography>

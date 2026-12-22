@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Eight sides for the octants, sixteen dots for the metals, and a flower. -->
+  <polygon points="122.2,88.11 88.11,122.2 39.89,122.2 5.8,88.11 5.8,39.89 39.89,5.8 88.11,5.8 122.2,39.89" fill="#1f2a44"/>
+  <g fill="#e4e7ee"><circle cx="64.0" cy="18.0" r="4.5"/><circle cx="81.6" cy="21.5" r="4.5"/><circle cx="96.53" cy="31.47" r="4.5"/><circle cx="106.5" cy="46.4" r="4.5"/><circle cx="110.0" cy="64.0" r="4.5"/><circle cx="106.5" cy="81.6" r="4.5"/><circle cx="96.53" cy="96.53" r="4.5"/><circle cx="81.6" cy="106.5" r="4.5"/><circle cx="64.0" cy="110.0" r="4.5"/><circle cx="46.4" cy="106.5" r="4.5"/><circle cx="31.47" cy="96.53" r="4.5"/><circle cx="21.5" cy="81.6" r="4.5"/><circle cx="18.0" cy="64.0" r="4.5"/><circle cx="21.5" cy="46.4" r="4.5"/><circle cx="31.47" cy="31.47" r="4.5"/><circle cx="46.4" cy="21.5" r="4.5"/></g>
+  <g fill="#f2c14e"><ellipse cx="64" cy="47" rx="10" ry="17" transform="rotate(0 64 64)"/><ellipse cx="64" cy="47" rx="10" ry="17" transform="rotate(72 64 64)"/><ellipse cx="64" cy="47" rx="10" ry="17" transform="rotate(144 64 64)"/><ellipse cx="64" cy="47" rx="10" ry="17" transform="rotate(216 64 64)"/><ellipse cx="64" cy="47" rx="10" ry="17" transform="rotate(288 64 64)"/></g>
+  <circle cx="64" cy="64" r="9" fill="#b23a48"/>
+</svg>

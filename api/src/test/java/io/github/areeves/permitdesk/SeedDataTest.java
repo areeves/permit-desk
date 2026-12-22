@@ -17,7 +17,7 @@ class SeedDataTest {
     @Test
     void migrationSeedsDepartmentsAndVenues() {
         assertThat(count("department")).isEqualTo(5);
-        assertThat(count("venue")).isEqualTo(4);
+        assertThat(count("venue")).isEqualTo(9);
     }
 
     private int count(String table) {

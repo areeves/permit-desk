@@ -35,7 +35,9 @@ Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST ca
 
 The milestones are complete. Ask the owner before starting on [future considerations](../roadmap/future-considerations.md).
 
-Done before this: the [notes on how AI was used](../ai-use.md).
+Done before this: the Elendel theme (default city name, venue names and `web/public/emblem.svg`).
+
+Done before that: the [notes on how AI was used](../ai-use.md).
 
 Done before that: the [walkthrough](../walkthrough.md) with screenshots. The demo recorder takes them; see [demo video](../demo.md#walkthrough-screenshots).
 

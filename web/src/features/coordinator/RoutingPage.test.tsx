@@ -17,7 +17,7 @@ const application: Application = {
   eventName: 'Spring Parade',
   eventType: 'PARADE',
   venueId: 1,
-  venueName: 'Market Street',
+  venueName: 'Demoux Promenade',
   venuePark: false,
   organizerName: 'Pat',
   organizerEmail: 'pat@example.com',
