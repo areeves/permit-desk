@@ -41,4 +41,4 @@ JSON over REST under `/api/v1`. Errors use Problem Details (RFC 9457). Sign-in u
 
 Status codes: 404 for an application the caller does not own, 409 for a stale `version` or a change the workflow does not allow, 422 with an `errors` map (field name to message) when a submission is incomplete, 413 for a file over 10 MB, 415 for a file that is not a PDF, PNG or JPEG.
 
-State changes are explicit actions, not edits to a status field. The TypeScript client is generated from the OpenAPI document.
+State changes are explicit actions, not edits to a status field. The TypeScript client in `web/src/api/` is written by hand.
