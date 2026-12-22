@@ -33,7 +33,7 @@ Other notes: `gh pr` uses GraphQL, which may be blocked, so use `gh api` REST ca
 
 ## Next slice: none scheduled
 
-The milestones are complete. Ask the owner before starting on [future considerations](../roadmap/future-considerations.md).
+The milestones are complete. Ask the owner before starting on the [future ideas](../roadmap.md#future-ideas).
 
 Done before this: the Elendel theme (default city name, venue names and `web/public/emblem.svg`).
 
