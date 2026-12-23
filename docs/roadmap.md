@@ -35,7 +35,7 @@ Today a role is enforced only by URL prefix in `SecurityConfig`. The coordinator
 - Idea: the service that saves a job publishes an event, and the worker runs after that transaction commits.
 - Idea: keep a slow poll, such as once a minute, as a safety net. It also picks up jobs left `PENDING` by a restart.
 - The job tables stay the queues.
-- Tests need care: `DraftSuggestionApiTest` and `CertificateCheckApiTest` set the poll to 24h and run the worker by hand. A wake-up event must not start the worker behind those tests' backs, so it needs the same switch.
+- Tests need care: `DraftSuggestionApiTest` and `CertificateCheckApiTest` set the poll to 24h and run the worker by hand. A wake-up event must not start the worker during those tests, so it needs the same switch.
 
 ## Decided
 
