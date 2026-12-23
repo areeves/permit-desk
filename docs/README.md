@@ -1,33 +1,32 @@
 # Documentation
 
-## Start here
+## For hiring managers
 
 - [Walkthrough](walkthrough.md): from application to permit, with screenshots
 - [How AI was used to build this](ai-use.md)
 
-## Features
+## For project managers
 
-- [Product overview](features/overview.md)
-- [Sign-in and roles](features/sign-in.md)
-- [Applications](features/applications.md)
-- [Review and issuance](features/review-workflow.md)
-- [AI assistance](features/ai-assistance.md)
-- [Reporting](features/reporting.md)
+- [Product overview](features/overview.md): the problem, users and scope
+- [Decision records](architecture/decisions/README.md)
+- [Roadmap](roadmap.md): milestones, open questions and future ideas
 
-## Architecture
+## For developers
 
-- [Overview](architecture/overview.md)
+- [Architecture overview](architecture/overview.md)
 - [Repo layout](architecture/repo-layout.md)
 - [Domain model](architecture/domain-model.md)
 - [Application workflow](architecture/workflow.md)
 - [API](architecture/api.md)
 - [AI integration](architecture/ai.md)
 - [Testing and CI](architecture/testing-and-ci.md)
+- [AI evaluation](../evals/README.md)
 - [Demo video](demo.md)
-- [Decision records](architecture/decisions/README.md)
+- [Contributing and commands](../CONTRIBUTING.md)
 
-## Roadmap
+## Feature specs
 
-- [Action items](roadmap/action-items.md)
-- [Open questions](roadmap/open-questions.md)
-- [Future considerations](roadmap/future-considerations.md)
+- [Sign-in and roles](features/sign-in.md)
+- [Applications](features/applications.md)
+- [Review and issuance](features/review-workflow.md)
+- [AI assistance](features/ai-assistance.md)
