@@ -45,7 +45,7 @@ On failure the script saves `failure.png` and `failure.webm` next to the video.
 
 ## Why the app is opened as `permit-desk`
 
-The recorder opens `http://permit-desk`, a network alias of the `web` service. Chromium went to `https://web/` for the name `web` and was refused, whatever the browser flags. If you point `DEMO_BASE_URL` elsewhere, avoid single-word names like that.
+The recorder opens `http://permit-desk`, a network alias of the `web` service. Chromium went to `https://web/` for the name `web` and was refused, regardless of the browser flags used. If you point `DEMO_BASE_URL` elsewhere, avoid single-word names like that.
 
 ## Checks and CI
 
